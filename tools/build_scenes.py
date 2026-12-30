@@ -45,7 +45,7 @@ s.node('ArmFill','OmniLight3D','Head/Camera',transform=T((0,.2,0)),light_color=C
 s.node('Muzzle','Node3D','Head/Camera/Weapon',transform=T((.11,-.068,-.518)))
 s.node('Light','OmniLight3D','Head/Camera/Weapon/Muzzle',visible='false',light_color=C(1,.75,.4),light_energy=1.0,omni_range=7.0)
 _mz=s.e(A+'vfx/particles/muzzle_01.png');s.node('Sprite','Sprite3D','Head/Camera/Weapon/Muzzle',visible='false',pixel_size=.0004,texture=_mz,material_override=s.r('StandardMaterial3D',transparency=1,blend_mode=1,shading_mode=0,albedo_color=C(1,.8,.5),albedo_texture=_mz))
-s.node('ShotAudio','AudioStreamPlayer',volume_db=-4.0);s.node('StepAudio','AudioStreamPlayer',volume_db=-12.0);s.node('MiscAudio','AudioStreamPlayer',volume_db=-8.0)
+s.node('ShotAudio','AudioStreamPlayer',volume_db=-4.0);s.node('StepAudio','AudioStreamPlayer',volume_db=-12.0);s.node('MiscAudio','AudioStreamPlayer',volume_db=-8.0);s.node('PistolAudio','AudioStreamPlayer',stream=s.r('AudioStreamPolyphonic',polyphony=8),volume_db=-4.0)
 s.node('HUD','CanvasLayer',script=s.e('scripts/hud.gd'));s.write('scenes/player.tscn')
 # ---------------- ghoul
 s=Scene();s.node('Ghoul','CharacterBody3D',script=s.e('scripts/ghoul.gd'),collision_layer=4,collision_mask=7)

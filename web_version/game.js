@@ -8,7 +8,7 @@ const bytes=k=>{const s=atob(D.files[k]),u=new Uint8Array(s.length);for(let i=0;
 const touch=matchMedia('(pointer:coarse)').matches;
 // ---------------------------------------------------------------- settings from the Godot scripts
 const WALK=3,SPRINT=5.2,CROUCH=1.6,ACC=12,REACH=2.4,MAG=7,FIRE_DELAY=.22,SLIDE_LOCK=.032;
-const CUES={reload_tactical:[[.62,'reload_mag_out'],[1.6,'reload_mag_in']],reload_speed:[[.3,'reload_mag_out'],[.73,'reload_mag_in'],[.93,'reload_slide']],reload_slide_stop:[[.19,'reload_mag_out'],[.79,'reload_mag_in'],[1.12,'reload_slide']]};let empties=0;
+const CUES={reload_tactical:[[.585,'reload_mag_out'],[1.48,'reload_mag_in']],reload_speed:[[.295,'reload_mag_out'],[.7,'reload_mag_in'],[.965,'reload_slide']],reload_slide_stop:[[.225,'reload_mag_out'],[.76,'reload_mag_in'],[1.155,'reload_slide']]};let empties=0;
 let sens=.0022,vol=.9;
 // ---------------------------------------------------------------- renderer
 let R;try{R=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser has no WebGL, so the game cannot run here. Try Chrome, Edge or Firefox on a computer.';throw e}
@@ -65,13 +65,13 @@ const spot=new T.SpotLight(new T.Color(1,.95,.85),45,24,27*Math.PI/180,.5,1.2);s
 const flash=new T.PointLight(new T.Color(1,.75,.4),0,7,1.3);S.add(flash);
 let sprite,holes=[];
 function playArms(n,blend,once){const a=arms.act[n];if(arms.cur&&arms.cur!==a&&blend){a.reset().play();arms.cur.crossFadeTo(a,blend,false)}else{arms.mix.stopAllAction();a.reset().play()}a.setLoop(once?T.LoopOnce:T.LoopRepeat);a.clampWhenFinished=true;arms.cur=a;clip=n;clipEnd=once?time+a.getClip().duration:0}
-function fire(){if(!P.canFire||P.reloading||P.dead)return;if(P.ammo<=0){sound('flashlight_click_1',{d:-8});if(P.reserve<=0)message('Out of ammo',1.5);return}P.canFire=false;P.ammo--;P.locked=!P.ammo;sound(pick(['m1911_shot_01','m1911_shot_02','m1911_shot_05']),{d:-4,rate:rnd(.96,1.04)});P.pitch=Math.min(1.45,P.pitch+.018);hud();playArms('fire',0,true);
+function fire(){if(!P.canFire||P.reloading||P.dead)return;if(P.ammo<=0){sound('dry_fire',{d:-4});if(P.reserve<=0)message('Out of ammo',1.5);return}P.canFire=false;P.ammo--;P.locked=!P.ammo;sound(pick(['m1911_shot_01','m1911_shot_02','m1911_shot_05']),{d:-4,rate:rnd(.96,1.04)});P.pitch=Math.min(1.45,P.pitch+.018);hud();playArms('fire',0,true);
   sprite.visible=true;sprite.material.rotation=Math.random()*6.28;vFlash.intensity=.8;flash.intensity=9;after(.05,()=>{sprite.visible=false;vFlash.intensity=0;flash.intensity=0});
   const d=V(0,0,-1).applyQuaternion(cam.quaternion),o=cam.position,w=rayWorld(o,d,60);let best=w?w.t:60,g=null;for(const q of ghouls){if(q.state==='DEAD')continue;const t=q.ray(o,d);if(t!==null&&t<best){best=t;g=q}}
   const pt=o.clone().addScaledVector(d,best);if(g)g.hit(pt.y-g.pos.y>1.5?100:34,pt);else if(w&&w.box.tag!=='pickup')hole(pt,w);noise(P.pos,30);after(FIRE_DELAY,()=>P.canFire=true)}
 function hole(pt,w){const m=new T.Mesh(holeGeo,holeMat);m.position.copy(pt).addScaledVector(w.n,.004);m.quaternion.setFromUnitVectors(V(0,0,1),w.n);m.rotateZ(Math.random()*6.28);(w.box.tag==='door'?door.obj:S).attach(m);holes.push(m);if(holes.length>30)holes.shift().removeFromParent()}
 const holeGeo=new T.PlaneGeometry(.09,.09);let holeMat;
-function reload(){if(P.dead||P.reloading||P.ammo===MAG||P.reserve<=0)return;P.reloading=true;const c=P.ammo?'reload_tactical':empties++%2?'reload_slide_stop':'reload_speed';playArms(c,.08,true);for(const[t,n]of CUES[c])after(t,()=>{if(!P.dead)sound(n,{d:-8})});after(arms.act[c].getClip().duration,()=>{P.reloading=false;if(P.dead)return;P.locked=false;playArms('idle',0,false);const n=Math.min(MAG-P.ammo,P.reserve);P.ammo+=n;P.reserve-=n;hud()})}
+function reload(){if(P.dead||P.reloading||P.ammo===MAG||P.reserve<=0)return;P.reloading=true;const c=P.ammo?'reload_tactical':empties++%2?'reload_slide_stop':'reload_speed';playArms(c,.08,true);for(const[t,n]of CUES[c])after(t,()=>{if(!P.dead)sound(n,{d:-4})});after(arms.act[c].getClip().duration,()=>{P.reloading=false;if(P.dead)return;P.locked=false;playArms('idle',0,false);const n=Math.min(MAG-P.ammo,P.reserve);P.ammo+=n;P.reserve-=n;hud()})}
 function light(){if(P.dead)return;spot.visible=!spot.visible;sound('flashlight_click_1',{d:-8})}
 function damage(n){if(P.dead)return;P.health=Math.max(0,P.health-n);sound('owlish_gasp1',{d:-8});hurtFlash();hud();if(!P.health){P.dead=true;arms.root.visible=false;$('prompt').textContent='';message('YOU DIED\n'+(touch?'Tap RELOAD':'Press R')+' to restart',0)}}
 function noise(at,r){for(const g of ghouls)g.hear(at,r)}
@@ -97,7 +97,7 @@ class Door{constructor(o,m){this.obj=o;this.box=new Box(m,[.98,2.16,.12],'door')
   update(dt){const a=this.an;if(!a)return;a.t=Math.min(1,a.t+dt/a.s);this.obj.rotation.y=a.from+(a.to-a.from)*(.5-.5*Math.cos(Math.PI*a.t));if(a.t>=1){this.an=null;this.sync();this.box.on=true}}}
 class Pickup{constructor(o,b,kind,amount){this.obj=o;this.kind=kind;this.amount=amount;this.box=b;b.tag='pickup';b.ref=this}reset(){this.gone=false;this.obj.visible=true}
   prompt(){return this.kind?(P.health>=100?'Medical kit (health is full)':'Use medical kit'):'Take pistol ammo'}
-  use(){if(this.kind){if(P.health>=100)return;P.health=Math.min(100,P.health+this.amount)}else{P.reserve+=this.amount;sound('pistol_reload_layer',{d:-8})}hud();this.gone=true;this.obj.visible=false}}
+  use(){if(this.kind){if(P.health>=100)return;P.health=Math.min(100,P.health+this.amount)}else{P.reserve+=this.amount;sound('load_round',{d:-4})}hud();this.gone=true;this.obj.visible=false}}
 // ---------------------------------------------------------------- ghoul
 const GROWL=['zombie_1','zombie_3','zombie_5','zombie_8'];
 class Ghoul{constructor(o,g){this.obj=o;this.home=o.position.clone();this.homeYaw=new T.Euler().setFromQuaternion(o.quaternion,'YXZ').y;this.mix=new T.AnimationMixer(g.scene);this.act={};for(const c of g.animations)this.act[c.name]=this.mix.clipAction(c);this.pos=o.position;this.vel=V();this.goal=V();this.reset()}

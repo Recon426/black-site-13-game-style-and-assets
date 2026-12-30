@@ -38,6 +38,7 @@ To make a Windows build, use Project > Export > Windows. Godot offers to downloa
 - `python3 tools/build_pistol.py` rebuilds the duty pistol, light, magazine and cartridge in `assets/player/pistol/duty_pistol`. Shapes are in `tools/pistol_shapes.py`, colours and wear in `tools/pistol_paint.py`. Needs `bpy`, `numpy`, `scipy`, `pillow`, `scikit-image` and `fast-simplification`.
 - `python3 tools/build_pbr.py` gives every model and decal the game uses a full PBR set (colour, normal, occlusion, roughness, metalness). Run it after putting a new model in the game; finished ones are skipped. Needs `bpy`, `numpy`, `scipy` and `pillow`.
 - `godot --script tools/capture_reflections.gd` retakes the picture of the corridor that metal and wet surfaces reflect. Run it after changing lamps or walls. Needs a screen.
+- `python3 tools/cut_pistol_sounds.py <folder>` cuts the pistol handling sounds from the phone recordings (not stored here). Their timing is `RELOAD_CUES` in `scripts/player.gd`.
 - `python3 tools/check_glb.py <file.glb>` lists broken triangles in a model.
 - `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the earlier arms (hand-held flashlight), which are kept but not used. Needs `bpy`.
 - `godot --headless --fixed-fps 60 --script tools/playtest.gd -- fight` plays the level. Also try `door`, `fuzz` and `reload`.

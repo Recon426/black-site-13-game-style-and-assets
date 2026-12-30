@@ -31,15 +31,16 @@ const STEPS: Array[AudioStream] = [
 	preload("res://assets/audio/player/footsteps/owlish_hard_footstep3.ogg"),
 	preload("res://assets/audio/player/footsteps/owlish_hard_footstep4.ogg"),
 ]
-const RELOAD_SOUND: AudioStream = preload("res://assets/audio/pistol/pistol_reload_layer.wav")
+const LOAD_ROUND: AudioStream = preload("res://assets/audio/pistol/load_round.wav")
+const DRY_FIRE: AudioStream = preload("res://assets/audio/pistol/dry_fire.wav")
 const MAG_OUT: AudioStream = preload("res://assets/audio/pistol/reload_mag_out.wav")
 const MAG_IN: AudioStream = preload("res://assets/audio/pistol/reload_mag_in.wav")
 const SLIDE_SOUND: AudioStream = preload("res://assets/audio/pistol/reload_slide.wav")
 # Seconds into each reload clip at which its sounds play.
 const RELOAD_CUES := {
-	&"reload_tactical": [[.62, MAG_OUT], [1.6, MAG_IN]],
-	&"reload_speed": [[0.3, MAG_OUT], [0.73, MAG_IN], [0.93, SLIDE_SOUND]],
-	&"reload_slide_stop": [[0.19, MAG_OUT], [0.79, MAG_IN], [1.12, SLIDE_SOUND]],
+	&"reload_tactical": [[0.585, MAG_OUT], [1.48, MAG_IN]],
+	&"reload_speed": [[0.295, MAG_OUT], [0.7, MAG_IN], [0.965, SLIDE_SOUND]],
+	&"reload_slide_stop": [[0.225, MAG_OUT], [0.76, MAG_IN], [1.155, SLIDE_SOUND]],
 }
 const CLICK_SOUND: AudioStream = preload("res://assets/audio/player/flashlight_click_1.wav")
 const HURT_SOUND: AudioStream = preload("res://assets/audio/player/voice/owlish_gasp1.ogg")
@@ -78,6 +79,7 @@ var _bullet_holes: Array[Node] = []
 @onready var _shot_audio: AudioStreamPlayer = $ShotAudio
 @onready var _step_audio: AudioStreamPlayer = $StepAudio
 @onready var _misc_audio: AudioStreamPlayer = $MiscAudio
+@onready var _pistol_audio: AudioStreamPlayer = $PistolAudio
 @onready var _hud: CanvasLayer = $HUD
 
 
@@ -180,7 +182,7 @@ func take_damage(amount: int) -> void:
 
 func add_ammo(amount: int) -> void:
 	reserve += amount
-	_play(_misc_audio, RELOAD_SOUND)
+	_play_pistol(LOAD_ROUND)
 	_update_hud()
 
 
@@ -203,7 +205,7 @@ func _fire() -> void:
 	if not _can_fire or _reloading:
 		return
 	if ammo <= 0:
-		_play(_misc_audio, CLICK_SOUND)
+		_play_pistol(DRY_FIRE)
 		return
 	_can_fire = false
 	ammo -= 1
@@ -294,7 +296,7 @@ func _reload() -> void:
 func _reload_cue(seconds: float, sound: AudioStream, id: int) -> void:
 	await get_tree().create_timer(seconds).timeout
 	if id == _reload_id and not dead:
-		_play(_misc_audio, sound)
+		_play_pistol(sound)
 
 
 func _hold_slide_open() -> void:
@@ -407,6 +409,13 @@ func _update_hud() -> void:
 func _play(player: AudioStreamPlayer, stream: AudioStream) -> void:
 	player.stream = stream
 	player.play()
+
+
+## Pistol handling sounds overlap, so the slide does not cut off the magazine.
+func _play_pistol(stream: AudioStream) -> void:
+	if not _pistol_audio.playing:
+		_pistol_audio.play()
+	(_pistol_audio.get_stream_playback() as AudioStreamPlaybackPolyphonic).play_stream(stream)
 
 
 func _add_key(action: StringName, key: Key) -> void:
