@@ -1,1 +1,44 @@
-# black-site-13-game-style-and-assets
+# Black Site 13
+
+First-person action survival horror in Godot 4: a pistol, a flashlight and a military facility full of ghouls.
+This repository holds the asset library and one playable level, the test corridor.
+
+![Test corridor running in Godot](docs/godot_screenshots.png)
+
+## Play it
+
+1. Install [Godot 4.4](https://godotengine.org/download) or newer.
+2. In Godot, choose Import and pick `project.godot`. The first import takes a few minutes.
+3. Press F5.
+
+| Control | Action |
+|---|---|
+| WASD, mouse | Move, look |
+| Left click | Fire |
+| Shift / Ctrl | Sprint / crouch |
+| R / F / E | Reload / flashlight / use |
+| Esc | Free the mouse |
+
+To make a Windows build, use Project > Export > Windows. Godot offers to download its export templates the first time.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `scenes`, `scripts` | The level, player, ghoul, door and pickups |
+| `assets` | Models, textures, decals, animations and sounds |
+| `docs` | Asset list, optional download checklist, screenshots |
+| `tools` | Scripts that generate the scenes and arms, plus an automated playtest |
+| `web_version` | A separate browser copy of the level. Changes made in Godot do not reach its game rules |
+
+## Tools
+
+- `python3 tools/build_scenes.py` rewrites **every** file in `scenes`, including changes made by hand. Needs `numpy`.
+- `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the arms and their animations. Needs `bpy`.
+- `godot --headless --fixed-fps 60 --script tools/playtest.gd -- fight` plays the level. Also try `door` and `fuzz`.
+- `cd web_version && npm install && npm run build` writes `build/black_site_13_play.html`. Needs `ffmpeg`.
+
+## Licences
+
+All assets allow commercial use, but **some need a credit in the game**. See [ASSET_LICENSES.md](ASSET_LICENSES.md).
+The code has no licence yet.

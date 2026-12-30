@@ -1,0 +1,14 @@
+{
+  "name": "black-site-13-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "python3 scene_to_json.py && node pack.mjs && node make.mjs" },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}

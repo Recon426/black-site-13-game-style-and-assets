@@ -1,0 +1,359 @@
+extends CharacterBody3D
+## First-person player: movement, flashlight, pistol, interaction and health.
+
+const WALK_SPEED := 3.0
+const SPRINT_SPEED := 5.2
+const CROUCH_SPEED := 1.6
+const ACCELERATION := 12.0
+const MOUSE_SENSITIVITY := 0.0022
+const STAND_HEIGHT := 1.8
+const CROUCH_HEIGHT := 1.1
+const REACH := 2.4
+
+const MAG_SIZE := 7
+const BODY_DAMAGE := 34
+const HEAD_DAMAGE := 100
+const FIRE_DELAY := 0.22
+const RELOAD_TIME := 1.8
+const MAX_BULLET_HOLES := 30
+
+const LAYER_WORLD := 1
+const LAYER_GHOUL := 4
+
+const SHOTS: Array[AudioStream] = [
+	preload("res://assets/audio/pistol/m1911_shot_01.wav"),
+	preload("res://assets/audio/pistol/m1911_shot_02.wav"),
+	preload("res://assets/audio/pistol/m1911_shot_05.wav"),
+]
+const STEPS: Array[AudioStream] = [
+	preload("res://assets/audio/player/footsteps/owlish_hard_footstep1.ogg"),
+	preload("res://assets/audio/player/footsteps/owlish_hard_footstep2.ogg"),
+	preload("res://assets/audio/player/footsteps/owlish_hard_footstep3.ogg"),
+	preload("res://assets/audio/player/footsteps/owlish_hard_footstep4.ogg"),
+]
+const RELOAD_SOUND: AudioStream = preload("res://assets/audio/pistol/pistol_reload_layer.wav")
+const CLICK_SOUND: AudioStream = preload("res://assets/audio/player/flashlight_click_1.wav")
+const HURT_SOUND: AudioStream = preload("res://assets/audio/player/voice/owlish_gasp1.ogg")
+const BULLET_HOLE: Texture2D = preload("res://assets/decals/bullet/bullet_hole.png")
+
+var health := 100
+var ammo := MAG_SIZE
+var reserve := 14
+var dead := false
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _can_fire := true
+var _reloading := false
+var _crouched := false
+var _step_distance := 0.0
+var _anim: AnimationPlayer
+var _skeleton: Skeleton3D
+var _muzzle_bone := -1
+var _bullet_holes: Array[Node] = []
+
+@onready var _collision: CollisionShape3D = $Collision
+@onready var _head: Node3D = $Head
+@onready var _camera: Camera3D = $Head/Camera
+@onready var _flashlight: SpotLight3D = $Head/Camera/Flashlight
+@onready var _weapon: Node3D = $Head/Camera/Weapon
+@onready var _muzzle: Node3D = $Head/Camera/Weapon/Muzzle
+@onready var _muzzle_light: OmniLight3D = $Head/Camera/Weapon/Muzzle/Light
+@onready var _muzzle_sprite: Sprite3D = $Head/Camera/Weapon/Muzzle/Sprite
+@onready var _shot_audio: AudioStreamPlayer = $ShotAudio
+@onready var _step_audio: AudioStreamPlayer = $StepAudio
+@onready var _misc_audio: AudioStreamPlayer = $MiscAudio
+@onready var _hud: CanvasLayer = $HUD
+
+
+func _enter_tree() -> void:
+	_add_key("move_forward", KEY_W)
+	_add_key("move_back", KEY_S)
+	_add_key("move_left", KEY_A)
+	_add_key("move_right", KEY_D)
+	_add_key("sprint", KEY_SHIFT)
+	_add_key("crouch", KEY_CTRL)
+	_add_key("flashlight", KEY_F)
+	_add_key("reload", KEY_R)
+	_add_key("interact", KEY_E)
+	if not InputMap.has_action("fire"):
+		InputMap.add_action("fire")
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		InputMap.action_add_event("fire", click)
+
+
+func _ready() -> void:
+	add_to_group("player")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_muzzle_light.visible = false
+	_muzzle_sprite.visible = false
+	_setup_arms()
+	_isolate_view_model()
+	_update_hud()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if dead:
+		if event.is_action_pressed("reload"):
+			get_tree().reload_current_scene()
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion := event as InputEventMouseMotion
+		rotate_y(-motion.relative.x * MOUSE_SENSITIVITY)
+		_head.rotation.x = clampf(
+			_head.rotation.x - motion.relative.y * MOUSE_SENSITIVITY, -1.45, 1.45
+		)
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event.is_action_pressed("fire"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_fire()
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("reload"):
+		_reload()
+	elif event.is_action_pressed("flashlight"):
+		_flashlight.visible = not _flashlight.visible
+		_play(_misc_audio, CLICK_SOUND)
+	elif event.is_action_pressed("interact"):
+		var target := _interact_target()
+		if target != null:
+			target.call("interact", self)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	var direction := Vector3.ZERO
+	if not dead:
+		_update_crouch(delta)
+		var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		direction = global_basis * Vector3(input.x, 0.0, input.y)
+	var speed := WALK_SPEED
+	if _crouched:
+		speed = CROUCH_SPEED
+	elif Input.is_action_pressed("sprint"):
+		speed = SPRINT_SPEED
+	var target := direction * speed
+	velocity.x = move_toward(velocity.x, target.x, ACCELERATION * speed * delta)
+	velocity.z = move_toward(velocity.z, target.z, ACCELERATION * speed * delta)
+	move_and_slide()
+	_update_steps(delta)
+
+
+func _process(_delta: float) -> void:
+	if dead:
+		return
+	_update_arms()
+	var target := _interact_target()
+	_hud.call("set_prompt", "" if target == null else "[E] " + str(target.call("get_prompt")))
+
+
+func take_damage(amount: int) -> void:
+	if dead:
+		return
+	health = maxi(0, health - amount)
+	_play(_misc_audio, HURT_SOUND)
+	_hud.call("flash_damage")
+	_update_hud()
+	if health == 0:
+		_die()
+
+
+func add_ammo(amount: int) -> void:
+	reserve += amount
+	_play(_misc_audio, RELOAD_SOUND)
+	_update_hud()
+
+
+func heal(amount: int) -> void:
+	health = mini(100, health + amount)
+	_update_hud()
+
+
+func _die() -> void:
+	dead = true
+	_weapon.visible = false
+	_hud.call("set_prompt", "")
+	_hud.call("show_message", "YOU DIED\nPress R to restart", 0.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(_head, "position:y", 0.25, 0.7).set_ease(Tween.EASE_IN)
+	tween.tween_property(_head, "rotation:z", 1.2, 0.7)
+
+
+func _fire() -> void:
+	if not _can_fire or _reloading:
+		return
+	if ammo <= 0:
+		_play(_misc_audio, CLICK_SOUND)
+		return
+	_can_fire = false
+	ammo -= 1
+	_shot_audio.pitch_scale = randf_range(0.96, 1.04)
+	_play(_shot_audio, SHOTS[randi() % SHOTS.size()])
+	_head.rotation.x = minf(1.45, _head.rotation.x + 0.018)
+	_update_hud()
+	_play_clip(&"fire", 0.0)
+	_muzzle_flash()
+	_hit_scan()
+	get_tree().call_group("ghouls", "hear_noise", global_position, 30.0)
+	await get_tree().create_timer(FIRE_DELAY).timeout
+	_can_fire = true
+
+
+func _hit_scan() -> void:
+	var from := _camera.global_position
+	var to := from - _camera.global_basis.z * 60.0
+	var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD | LAYER_GHOUL)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var collider: Node3D = hit["collider"]
+	var point: Vector3 = hit["position"]
+	var normal: Vector3 = hit["normal"]
+	if collider.has_method("take_hit"):
+		var headshot := point.y - collider.global_position.y > 1.5
+		collider.call("take_hit", HEAD_DAMAGE if headshot else BODY_DAMAGE)
+	else:
+		_add_bullet_hole(collider, point, normal)
+
+
+func _add_bullet_hole(parent: Node3D, point: Vector3, normal: Vector3) -> void:
+	var decal := Decal.new()
+	decal.texture_albedo = BULLET_HOLE
+	decal.size = Vector3(0.09, 0.08, 0.09)
+	parent.add_child(decal)
+	var side := Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT
+	var x_axis := side.cross(normal).normalized()
+	decal.global_transform = Transform3D(Basis(x_axis, normal, x_axis.cross(normal)), point)
+	_bullet_holes.append(decal)
+	if _bullet_holes.size() > MAX_BULLET_HOLES:
+		var oldest: Node = _bullet_holes.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()
+
+
+func _muzzle_flash() -> void:
+	_muzzle_light.visible = true
+	_muzzle_sprite.visible = true
+	_muzzle_sprite.rotation.z = randf() * TAU
+	await get_tree().create_timer(0.05).timeout
+	_muzzle_light.visible = false
+	_muzzle_sprite.visible = false
+
+
+func _reload() -> void:
+	if _reloading or ammo == MAG_SIZE or reserve <= 0:
+		return
+	_reloading = true
+	_play(_misc_audio, RELOAD_SOUND)
+	_play_clip(&"reload", 0.08)
+	await get_tree().create_timer(RELOAD_TIME).timeout
+	_reloading = false
+	if dead:
+		return
+	var needed := mini(MAG_SIZE - ammo, reserve)
+	ammo += needed
+	reserve -= needed
+	_update_hud()
+
+
+func _setup_arms() -> void:
+	# The arms, pistol and torch share one skeleton, so each clip moves all three.
+	_anim = _weapon.find_children("*", "AnimationPlayer", true, false)[0]
+	_skeleton = _weapon.find_children("*", "Skeleton3D", true, false)[0]
+	_muzzle_bone = _skeleton.find_bone("muzzle")
+	for clip: StringName in [&"idle", &"walk", &"sprint"]:
+		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_play_clip(&"draw", 0.0)
+
+
+func _update_arms() -> void:
+	var tip := _skeleton.get_bone_global_pose(_muzzle_bone).origin
+	_muzzle.global_position = _skeleton.global_transform * tip
+	var action := [&"draw", &"fire", &"reload"].has(StringName(_anim.current_animation))
+	if action and _anim.is_playing():
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var clip := &"idle"
+	if speed > WALK_SPEED + 0.5:
+		clip = &"sprint"
+	elif speed > 0.4:
+		clip = &"walk"
+	if _anim.current_animation != clip:
+		_play_clip(clip, 0.18)
+
+
+func _play_clip(clip: StringName, blend: float) -> void:
+	if _anim.current_animation == clip:
+		_anim.stop()
+	_anim.play(clip, blend)
+
+
+func _isolate_view_model() -> void:
+	# Keep the flashlight beam from lighting, or being blocked by, the held items.
+	_flashlight.light_cull_mask = 1
+	for node: Node in _weapon.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		mesh.layers = 2
+		mesh.extra_cull_margin = 1.0
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _interact_target() -> Node3D:
+	var from := _camera.global_position
+	var to := from - _camera.global_basis.z * REACH
+	var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var collider: Node3D = hit["collider"]
+	return collider if collider.has_method("interact") else null
+
+
+func _update_crouch(delta: float) -> void:
+	var wants := Input.is_action_pressed("crouch")
+	if _crouched and not wants:
+		# Stay down while something is overhead.
+		wants = test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))
+	if wants != _crouched:
+		_crouched = wants
+		var height := CROUCH_HEIGHT if _crouched else STAND_HEIGHT
+		(_collision.shape as CapsuleShape3D).height = height
+		_collision.position.y = height * 0.5
+	var eye := 0.95 if _crouched else 1.65
+	_head.position.y = lerpf(_head.position.y, eye, minf(1.0, delta * 10.0))
+
+
+func _update_steps(delta: float) -> void:
+	var moved := Vector2(velocity.x, velocity.z).length() * delta
+	if not is_on_floor() or moved < 0.001:
+		return
+	_step_distance += moved
+	if _step_distance > 1.7:
+		_step_distance = 0.0
+		_step_audio.volume_db = -22.0 if _crouched else -12.0
+		_step_audio.pitch_scale = randf_range(0.92, 1.08)
+		_play(_step_audio, STEPS[randi() % STEPS.size()])
+		if Input.is_action_pressed("sprint") and not _crouched:
+			get_tree().call_group("ghouls", "hear_noise", global_position, 9.0)
+
+
+func _update_hud() -> void:
+	_hud.call("set_stats", health, ammo, reserve)
+
+
+func _play(player: AudioStreamPlayer, stream: AudioStream) -> void:
+	player.stream = stream
+	player.play()
+
+
+func _add_key(action: StringName, key: Key) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action)
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	InputMap.action_add_event(action, event)

@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/metal/paintedmetal006/paintedmetal006_albedo.jpg" id="albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal/paintedmetal006/paintedmetal006_ao.jpg" id="ao"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal/paintedmetal006/paintedmetal006_metallic.jpg" id="metallic"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal/paintedmetal006/paintedmetal006_normal.jpg" id="normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/metal/paintedmetal006/paintedmetal006_roughness.jpg" id="roughness"]
+
+[resource]
+albedo_texture = ExtResource("albedo")
+metallic = 1.0
+metallic_texture = ExtResource("metallic")
+roughness_texture = ExtResource("roughness")
+normal_enabled = true
+normal_texture = ExtResource("normal")
+ao_enabled = true
+ao_texture = ExtResource("ao")

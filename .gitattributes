@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.gltf -text
+*.bin binary
+*.glb binary
+*.blend binary

@@ -1,0 +1,28 @@
+# Godot
+.godot/
+/android/
+*.translation
+
+# Build output
+/build/
+*.exe
+*.pck
+*.zip
+
+# Browser version
+node_modules/
+/web_version/pk/
+/web_version/scene.json
+
+# Python, Blender and editors
+__pycache__/
+*.blend1
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+export_credentials.cfg
