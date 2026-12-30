@@ -71,9 +71,12 @@ def straight(a, F=FG):                                  # trigger finger resting
 PI = min((minimize(straight, (sp, b, c, -10), method='Nelder-Mead', bounds=[(-25, 25), (-60, 40), (-50, 40), (-35, 30)], options=dict(maxiter=500)) for sp in (-12, 0, 12) for b, c in ((-30, -20), (0, 0), (-45, 10))), key=lambda o: o.fun); print('  straight finger', round(PI.fun, 1), PI.x.round()); PI = PI.x.tolist()
 RH = skin_hand(PR, GR); FR = np.minimum(FG, field(RH, HT[:, ::-1] if np.einsum('ij,ij->', RH[HT[:, 0]] - RH.mean(0), np.cross(RH[HT[:, 1]] - RH[HT[:, 0]], RH[HT[:, 2]] - RH[HT[:, 0]])) < 0 else HT))
 # ---- support hand
+RP = HP[(dom <= 1) & (nrm[:, 2] > .4) & (HP[:, 0] > .01) & (HP[:, 0] < .05)][::15]
+def REAR(m): return ap(m, RP)
 def support(m, pose, X, J, F):
     i = J['index']; c = dict(guard=.7 * near(F, np.concatenate([ap(m @ X[f'index{k}'], UPP['index', k]) for k in (1, 2)])) + .03 * (1000 * (GUARD[2] - .009 - i[1:3, 2].mean())) ** 2 + .015 * max(0, 1000 * (i[1:3, 1].max() - wp(262, 0)[1])) ** 2)
-    c['heel'] = .02 * mm(ap(m, (.045, 0., .012)), wp(345, 242, -30)) ** 2; f = m[:3, 0]
+    c['heel'] = .05 * mm(ap(m, (.030, .006, .034)), wp(384, 222, -29)) ** 2      # heel of the palm on the bare rear part of the left panel
+    c['panel'] = 1.2 * np.abs(look(FG, REAR(m)) * 1000).mean(); f = m[:3, 0]
     c['wrist'] = 25 * (np.degrees(math.atan2(f[2], math.hypot(f[0], f[1]))) + 35) ** 2 / 300; t = J['thumb']; d = unit(t[3] - t[1]); c['thumb'] = 50 * (1 - d.dot(unit((.02, 1, .10)))) + .03 * mm(ap(m @ X['thumb3'], padof('thumb')), wp(222, 157, -27)) ** 2 + 3 * np.maximum(0, (t[:, 2] - wp(0, 154)[2]) * 1000).sum()
     b = ap(m, BODY); c['below thumb'] = 4 * (np.maximum(0, b[:, 2] - wp(0, 156)[2]) * 1000).mean(); return c          # the firing thumb rests on top
 f0 = unit((.35, .72, -.55)); c0 = np.array([.9, -.42, 0]); c0 = unit(c0 - f0 * f0.dot(c0)); GS = np.eye(4); GS[:3, :3] = np.array([f0, np.cross(c0, f0), c0]).T; GS[:3, 3] = wp(345, 242, -34) - GS[:3, :3] @ np.array([.05, 0, .012])
