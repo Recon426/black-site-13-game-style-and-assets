@@ -155,12 +155,6 @@ def solid(names, bounds, fill, h=1.):
 gv, gf = solid(['slide', 'frame', 'controls', 'light', 'trigger'], (40, 441, 67, 332, -40, 40), lambda u, v, w: np.minimum(PS_.magbody(u, v, w, True) - 2.5, PS_.magazine(u, v, w)))
 mv, mf = solid(['magazine'], (298, 422, 124, 334, -32, 32), lambda u, v, w: PS_.magbody(u, v, w))
 def bvh(v, f, off=(0, 0, 0)): return BVHTree.FromPolygons((v + np.asarray(off)).tolist(), f.tolist())
-def band():                                          # a painted band marks a loaded magazine, so the fresh one is easy to tell from the used one; the grip hides it once it is in
-    f_ = lambda u, v, w: np.maximum(np.maximum(PS_.magbody(u, v, w) - .45, abs(PS_.mag_coords(u, v)[1] - 57) - 7), -PS_.magbody(u, v, w) - 1.2)
-    v, f = solid([], (300, 400, 150, 215, -26, 26), f_, .5); me = bpy.data.meshes.new('MagazineBand'); me.from_pydata(v.tolist(), [], f.tolist()); o = bpy.data.objects.new('MagazineBand', me); COL.objects.link(o)
-    m = bpy.data.materials.new('MagazineBand'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.50, .36, .10, 1); b.inputs['Roughness'].default_value = .75; me.materials.append(m)
-    bpy.context.view_layer.objects.active = o; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, 1500 / len(me.polygons)); bpy.ops.object.modifier_apply(modifier='d'); o.data.uv_layers.new(name=parts[0].data.uv_layers.active.name); o.data.shade_smooth_by_angle(angle=rad(35)) if hasattr(o.data, 'shade_smooth_by_angle') else None; tag(o, 'magazine2'); parts.append(o); print('band', len(o.data.polygons), 'triangles')
-band()
 print('PISTOL', gv.min(0).round(3), gv.max(0).round(3)); GUN = bvh(gv, gf); MAGB = bvh(mv, mf)
 
 # ---- grips

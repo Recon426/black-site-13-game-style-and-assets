@@ -34,7 +34,7 @@ To make a Windows build, use Project > Export > Windows. Godot offers to downloa
 ## Tools
 
 - `python3 tools/build_scenes.py` rewrites **every** file in `scenes`, including changes made by hand. Needs `numpy`.
-- `python3 tools/build_hands.py` rebuilds the realistic hands the game uses. Its animations are in `tools/hand_clips.py`. Needs `bpy`, `numpy` and `scikit-image`. Put `FIT=1` in front to work out the grips again (needs `scipy`, about 2 minutes): `tools/fit_grips.py` holds the rules of a proper two-handed grip and saves the result in `tools/hands_source/grips.npz`. The painted band on a magazine marks a loaded one.
+- `python3 tools/build_hands.py` rebuilds the realistic hands the game uses. Its animations are in `tools/hand_clips.py`. Needs `bpy`, `numpy` and `scikit-image`. Put `FIT=1` in front to work out the grips again (needs `scipy`, about 2 minutes): `tools/fit_grips.py` holds the rules of a proper two-handed grip and saves the result in `tools/hands_source/grips.npz`.
 - `python3 tools/build_pistol.py` rebuilds the duty pistol, light, magazine and cartridge in `assets/player/pistol/duty_pistol`. Shapes are in `tools/pistol_shapes.py`, colours and wear in `tools/pistol_paint.py`. Needs `bpy`, `numpy`, `scipy`, `pillow`, `scikit-image` and `fast-simplification`.
 - `python3 tools/check_glb.py <file.glb>` lists broken triangles in a model.
 - `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the earlier arms (hand-held flashlight), which are kept but not used. Needs `bpy`.
