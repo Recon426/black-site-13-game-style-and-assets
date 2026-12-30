@@ -45,7 +45,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | `environment/industrial/pressure_tank_*` | rubberduck, https://opengameart.org/content/industrial-extension-pack-4-more-tanks |
 | `environment/doors, player/flashlight` | Poly Haven (torch recoloured black) |
 | `player/pistol/duty_pistol` | Made for this project from the owner's reference picture: no credit needed |
-| `player/arms/fps_hands` | LibHand hands (credit above) with the loafbrr_1 pistol, a pistol light made for this project, and Poly Haven `denim_fabric` sleeves (recoloured) |
+| `player/arms/fps_hands` | LibHand hands (credit above) with this project's own `duty_pistol` and its light, and Poly Haven `denim_fabric` sleeves (recoloured) |
 | `player/arms/fps_arms*` | para, https://opengameart.org/content/fps-arms-rigged-only . `fps_arms_gloved` and `fps_arms_bare` are edited from it and also contain the loafbrr_1 pistol and the Poly Haven torch; the sleeve cloth is Poly Haven `denim_fabric` (recoloured) |
 | `player/pistol/animatable_pistol` | loafbrr_1, https://opengameart.org/content/pistol-5 (darkened) |
 | `pickups/keycard` | codeinfernogames, https://opengameart.org/content/3d-keycard |
@@ -69,7 +69,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 - Kits such as `modular_airduct_*`, `modular_electric_cables` and `modular_industrial_pipes_01` hold many pieces in one file: split them into scenes.
 - `decals/splatter_white` is white on transparent: tint it with the Decal node's modulate colour.
 - `animatable_pistol` has separate slide, hammer, trigger and magazine parts. The animated copy is inside `fps_arms_gloved`. Its spare magazine sits beside it as its own object.
-- `duty_pistol` has separate `Slide`, `Barrel`, `Trigger`, `Controls`, `Light` and `Magazine` parts, plus `Muzzle`, `Beam` and `Eject` marker points. The magazine and a single cartridge also come as their own files. The game does not use it yet.
+- `duty_pistol` has separate `Slide`, `Barrel`, `Trigger`, `Controls`, `Light` and `Magazine` parts, plus `Muzzle`, `Beam` and `Eject` marker points. The magazine and a single cartridge also come as their own files. The game uses it through `fps_hands`; run `tools/build_hands.py` after changing it.
 - `fps_hands` is the one the game uses: bare realistic hands, with the light mounted on the pistol.
 - `fps_arms_gloved` / `fps_arms_bare` (earlier versions, not used) hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire`, `reload_tactical`, `reload_speed` and `reload_slide_stop` clips. `fps_arms` is the unedited original.
 - `facility_kit` walls carry a small "A" logo in `T_Decals.png`: edit that one image to put your own logo everywhere.

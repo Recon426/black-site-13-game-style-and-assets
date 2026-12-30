@@ -1,4 +1,4 @@
-"""Builds and animates the realistic first-person hands:  python3 tools/build_hands.py   (needs: pip install bpy)
+"""Builds and animates the realistic first-person hands:  python3 tools/build_hands.py   (needs: pip install bpy scikit-image)
 
 Camera space is +X right, +Y forward, +Z up, in metres. Weapon space has the barrel along +Y.
 Hand space (used by real_hand.npz) is x = towards the fingers, y = towards the index finger, z = out of the palm.
@@ -133,44 +133,29 @@ def reach(m, bvhs, pose, g, target, lim, pad=None, stay=.02):
 # ---- pistol, its light, and the magazines
 def import_gltf(path):
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=path); bpy.context.view_layer.update(); return [o for o in set(bpy.data.objects) - old]
-rz = Matrix.Rotation(rad(90), 4, 'Z'); BONEOF = {'Pistol_Slide': 'slide', 'Pistol_Slide4': 'slide', 'Pistol_Magazine.001': 'magazine', 'Pistol_Trigger': 'trigger', 'Pistol_Hammer': 'hammer'}
-new = import_gltf(ROOT + 'assets/player/pistol/animatable_pistol/animatable_pistol.glb'); parts = []
-def tag(o, g): o.vertex_groups.clear(); o.vertex_groups.new(name=g).add(range(len(o.data.vertices)), 1, 'REPLACE')
-for o in new:
-    if o.type != 'MESH' or o.name == 'Pistol_Magazine': continue
-    m = o.matrix_world.copy(); o.parent = None; o.data = o.data.copy(); o.data.transform(rz @ m); o.matrix_world = Matrix(); g = BONEOF.get(o.name, 'weapon'); tag(o, g); o['bone'] = g; parts.append(o)
-    if g == 'magazine':
-        o2 = o.copy(); o2.data = o.data.copy(); COL.objects.link(o2); tag(o2, 'magazine2'); o2['bone'] = 'magazine2'; parts.append(o2)
-def bvh_of(objs, m=None):
-    vs, fs = [], []
-    for o in objs:
-        n = len(vs); vs += [((m or Matrix()) @ v.co)[:] for v in o.data.vertices]; fs += [[n + i for i in p.vertices] for p in o.data.polygons]
-    return BVHTree.FromPolygons(vs, fs)
-frame_parts = [o for o in parts if o['bone'] in ('weapon', 'slide')]; mag = next(o for o in parts if o['bone'] == 'magazine')
-co = np.array([v.co for o in frame_parts for v in o.data.vertices]); print('PISTOL', co.min(0).round(3), co.max(0).round(3))
-under = co[(co[:, 1] > .07) & (co[:, 1] < .14)][:, 2].min(); print('under barrel z', round(float(under), 4))
-def principled(n, col, rough, metal=0., emit=None):
-    m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
-    if emit: b.inputs['Emission Color'].default_value = (*emit, 1); b.inputs['Emission Strength'].default_value = 1.
-    return m
-def lathe(prof, seg, y0):   # profile of (y, radius) turned about the Y axis
-    vs = [(r * math.cos(2*math.pi*k/seg), y0 + y, LZ + r * math.sin(2*math.pi*k/seg)) for y, r in prof for k in range(seg)]
-    return vs, [(i*seg+k, i*seg+(k+1) % seg, (i+1)*seg+(k+1) % seg, (i+1)*seg+k) for i in range(len(prof)-1) for k in range(seg)]
-def add(n, vs, fs, mt, bevel=0):
-    me = bpy.data.meshes.new(n); me.from_pydata(vs, [], fs); o = bpy.data.objects.new(n, me); COL.objects.link(o); me.materials.append(mt)
-    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
-    if bevel: b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = 3; bpy.ops.object.modifier_apply(modifier='b')
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
-    bpy.ops.object.shade_smooth_by_angle(angle=rad(35)); me.uv_layers.new(name='UVMap'); tag(o, 'weapon'); o['bone'] = 'weapon'; parts.append(o); return o
-black, lens = principled('LightBody', (.022, .023, .025), .5, .3), principled('LightLens', (.9, .95, 1), .08, 0, (1, .95, .85))
-LZ = under - .0135; LY = .092
-def box(a, b): (x0, y0, z0), (x1, y1, z1) = a, b; return [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-lt = [add('LightBox', *box((-.0125, LY - .034, LZ - .010), (.0125, LY + .012, LZ + .0125)), black, .003)]
-lt.append(add('LightRail', *box((-.0105, LY - .026, LZ + .009), (.0105, LY + .008, LZ + .0175)), black, .001))
-lt.append(add('LightHead', *lathe([(0, .0085), (.002, .0118), (.010, .0122), (.0105, .0112), (.0125, .0112), (.013, .0122), (.0155, .0122), (.016, .0112), (.018, .0112), (.0185, .0128), (.034, .0132), (.035, .0126), (.035, .0112), (.031, .0106)], 40, LY + .008), black))
-lt.append(add('LightLens', *lathe([(0, 0.0001), (0, .0109)], 32, LY + .0392), lens))
-lt.append(add('LightSwitch', *box((-.0165, LY - .041, LZ - .003), (.0165, LY - .033, LZ + .004)), black, .0015))
-GUN = bvh_of(frame_parts + lt); MAGB = bvh_of([mag])
+sys.path.insert(0, ROOT + 'tools'); import pistol_shapes as PS_
+AT = np.array([0, .033, .0916])                         # where the pistol sits in weapon space
+def wp(u, v, w=0): return np.array([w * PS_.SCALE, (240 - u) * PS_.SCALE, (200 - v) * PS_.SCALE]) + AT      # drawing units (tools/pistol_shapes.py) -> weapon space
+def tag(o, g): o.vertex_groups.clear(); o.vertex_groups.new(name=g).add(range(len(o.data.vertices)), 1, 'REPLACE'); o['bone'] = g
+BONEOF = {'Slide': 'slide', 'Trigger': 'trigger', 'Magazine': 'magazine', 'Round1': 'rounds', 'Round2': 'rounds'}; parts = []
+for o in import_gltf(ROOT + 'assets/player/pistol/duty_pistol/duty_pistol.glb'):
+    if o.type != 'MESH': continue
+    m = o.matrix_world.copy(); o.parent = None; o.data = o.data.copy(); o.data.transform(Matrix.Translation(AT) @ m); o.matrix_world = Matrix(); g = BONEOF.get(o.name.split('.')[0], 'weapon'); tag(o, g); parts.append(o)
+    if g in ('magazine', 'rounds'): o2 = o.copy(); o2.data = o.data.copy(); COL.objects.link(o2); tag(o2, 'magazine2'); parts.append(o2)
+for m in bpy.data.materials:
+    if m.name.startswith('Pistol_led'): m.name = 'LightLens'
+def solid(names, bounds, fill, h=1.):
+    """A closed stand-in for fingers to touch: hollow parts are filled so nothing sinks through a thin wall."""
+    from skimage.measure import marching_cubes
+    ax = [np.arange(bounds[2 * k], bounds[2 * k + 1] + h, h, dtype=np.float32) for k in range(3)]; q = (ax[0][:, None, None], ax[1][None, :, None], ax[2][None, None, :]); d = fill(*q)
+    for n in names: d = np.minimum(d, PS_.PARTS[n][0](*q))
+    v, f, _, _ = marching_cubes(np.broadcast_to(d, [len(a) for a in ax]).astype(np.float32), 0, spacing=(h,) * 3); v = np.stack([(v[:, 2] + ax[2][0]) * PS_.SCALE, (240 - v[:, 0] - ax[0][0]) * PS_.SCALE, (200 - v[:, 1] - ax[1][0]) * PS_.SCALE], 1) + AT
+    if np.einsum('ij,ij->', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])) < 0: f = f[:, ::-1]
+    return v, f
+gv, gf = solid(['slide', 'frame', 'controls', 'light', 'trigger'], (40, 441, 67, 332, -40, 40), lambda u, v, w: np.minimum(PS_.magbody(u, v, w, True) - 2.5, PS_.magazine(u, v, w)))
+mv, mf = solid(['magazine'], (298, 422, 124, 334, -32, 32), lambda u, v, w: PS_.magbody(u, v, w))
+def bvh(v, f, off=(0, 0, 0)): return BVHTree.FromPolygons((v + np.asarray(off)).tolist(), f.tolist())
+print('PISTOL', gv.min(0).round(3), gv.max(0).round(3)); GUN = bvh(gv, gf); MAGB = bvh(mv, mf)
 
 # ---- grips
 REST = {g: [0, 0, 0, 0] for g in FING}
@@ -178,31 +163,27 @@ OPENP = {'thumb': [0, -8, -12, -12], 'index': [3, -22, -26, -14], 'middle': [0, 
 START = {'thumb': [0, -10, -10, -8], 'index': [0, -25, -25, -20], 'middle': [0, -25, -28, -22], 'ring': [0, -25, -26, -22], 'pinky': [0, -25, -25, -20]}
 print('right hand on the pistol')
 WEB = np.where(((dom == 0) | (dom == NAMES.index('thumb1'))) & (HP[:, 0] > .0))[0]; WEB = WEB[::max(1, len(WEB) // 500)]
-PHI = 20; WX = .004; WZ = .107; TH0 = [32, -8, -5, -5]
+TRIG = wp(261, 179.5, 3); PHI = 20; WX = .004; WZ = .107; TH0 = [32, -8, -5, -5]
 def seat(phi, web, tilt=.05, press=.003):
     """Firing hand: the web between thumb and index finger slides forward onto the backstrap, high under the beavertail."""
     c = np.array([-math.cos(rad(phi)), math.sin(rad(phi)), 0]); f = unit(np.array([math.sin(rad(phi)), math.cos(rad(phi)), -tilt])); c = unit(c - f * f.dot(c)); F = np.array([f, -np.cross(c, f) * 1., c]).T
     F[:, 1] = np.cross(f, c); m = np.eye(4); m[:3, :3] = F; m[:3, 3] = np.asarray(web) - F @ np.array([.050, .022, .024])
-    print('  index base to trigger mm', round(1000 * np.linalg.norm(ap(m, JO['index'][0]) - np.array([.002, .029, .107])))); return m
+    print('  index base to trigger mm', round(1000 * np.linalg.norm(ap(m, JO['index'][0]) - TRIG))); return m
 GR = seat(PHI, (WX, -.050, WZ))
-PR = close(GR, [GUN], START, fingers=['middle', 'ring', 'pinky'])
-PR = reach(GR, [GUN], {**PR, 'index': [0, 10, 10, 5]}, 'index', np.array([.002, .029, .107]), [(-14, 14), (-35, 60), (-30, 80), (-20, 45)])
-PR = reach(GR, [GUN], {**PR, 'thumb': TH0}, 'thumb', np.array([-.0165, .022, .1185]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
-PR['thumb'][0] += 2.5     # keeps the frame's edges from poking through the thumb
-RH = skin_hand(PR, GR); RB = BVHTree.FromPolygons(RH.tolist(), HT[:, ::-1].tolist())
-print('left hand supporting')
-GS = place('L', (-.020, .004, .066), (.45, .84, -.32), (.88, -.47, 0), [GUN, RB], at=(.066, .002), press=.004)
-PS = close(GS, [GUN, RB], START); PS = reach(GS, [GUN, RB], {**PS, 'thumb': [-25, -30, -8, -10]}, 'thumb', np.array([-.030, .056, .100]), [(-45, 20), (-65, 20), (-35, 30), (-30, 40)], stay=.05)
-print('left hand on a magazine')
-AX = unit((0, .3, 1)); MB = np.array([0, -.06, 0])       # magazine direction and bottom, in pistol space
+AX = unit((0, .3, 1)); MB = wp(375, 329)       # magazine direction and bottom, in pistol space
 RELOAD = tf((.09, .30, -.075), (48, 20, 48))[:3, :3]       # how the pistol is held during a reload; the grip below is given as the camera sees it
+PR = START
+if os.environ.get('FIT') or not os.path.exists(SRC + 'grips.npz'): exec(open(ROOT + 'tools/fit_grips.py').read())
+g_ = np.load(SRC + 'grips.npz'); GR, GS, PI, PT = g_['GR'], g_['GS'], list(g_['PI']), list(g_['PT']); PR, PS = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PR', 'PS'))
+print('left hand on a magazine')
 GM = place('L', MB + AX * .004, RELOAD.T @ np.array((.60, .70, .40)), RELOAD.T @ np.array((.55, -.60, .55)), [MAGB], at=(.066, .002))
-PM = close(GM, [MAGB], START); PM = reach(GM, [MAGB], {**PM, 'thumb': [45, 0, -6, -6]}, 'thumb', MB + AX * .055 + np.array([-.0085, -.002, 0]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
-S1 = .0095
-MAG2 = [bvh_of([mag], Matrix.Translation((d, 0, 0))) for d in (-S1, S1)]
+PM = close(GM, [MAGB], START); PM = reach(GM, [MAGB], {**PM, 'thumb': [45, 0, -6, -6]}, 'thumb', MB + AX * .055 + np.array([-.0118, -.002, 0]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
+S1 = .0147
+MAG2 = [bvh(mv, mf, (d, 0, 0)) for d in (-S1, S1)]
 print('left hand on two magazines')
 PM2 = close(GM @ T4((0, 0, 0)), MAG2, START); PM2['thumb'] = PM['thumb']; GM2 = T4((-S1, 0, 0)) @ GM
-PM2 = close(GM2, MAG2, START); PM2 = reach(GM2, MAG2, {**PM2, 'thumb': PM['thumb']}, 'thumb', MB + AX * .055 + np.array([-.0085 - S1, -.002, 0]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
+PM2 = close(GM2, MAG2, START); PM2 = reach(GM2, MAG2, {**PM2, 'thumb': PM['thumb']}, 'thumb', MB + AX * .055 + np.array([-.0118 - S1, -.002, 0]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
+GM, PM = g_['GM'], {g: list(map(float, v)) for g, v in zip(FING, g_['PM'])}        # one magazine, from fit_grips.py; the hold on two is made above
 def blend(*pw):
     s = sum(w for _, w in pw); return {g: [sum(p[g][i] * w for p, w in pw) / s for i in range(4)] for g in FING}
 
@@ -212,14 +193,14 @@ for s in 'RL':
     w = WRIST[s]; HEAD['upper_arm.' + s] = w - np.array([0, L1 + L2, 0]); HEAD['forearm.' + s] = w - np.array([0, L2, 0]); HEAD['hand.' + s] = w; PAR['upper_arm.' + s] = 'root'; PAR['forearm.' + s] = 'upper_arm.' + s; PAR['hand.' + s] = 'forearm.' + s
     for g in FING:
         for i in range(3): n = f'{g}{i+1}.{s}'; HEAD[n] = ap(K4(s), JO[g][i]); PAR[n] = 'hand.' + s if i == 0 else f'{g}{i}.{s}'
-HEAD.update(weapon=(0, 0, 0), slide=(0, .139, .137), magazine=(0, -.055, .004), magazine2=(0, -.055, .004), trigger=(0, .022, .113), hammer=(0, -.054, .125), muzzle=(0, .158, .137), beam=(0, LY + .043, LZ))
-for b in ('slide', 'magazine', 'magazine2', 'trigger', 'hammer', 'muzzle', 'beam'): PAR[b] = 'weapon'
+HEAD.update(weapon=(0, 0, 0), slide=wp(82, 100.8), magazine=MB, magazine2=MB, rounds=MB, trigger=wp(269, 160), muzzle=wp(76, 100.8), beam=wp(43, PS_.LV))
+for b in ('slide', 'magazine', 'magazine2', 'rounds', 'trigger', 'muzzle', 'beam'): PAR[b] = 'weapon'
 PAR['weapon'] = 'root'; ad = bpy.data.armatures.new('Arms'); A = bpy.data.objects.new('Arms', ad); COL.objects.link(A); bpy.context.view_layer.objects.active = A; bpy.ops.object.mode_set(mode='EDIT')
 for b, h in HEAD.items(): e = ad.edit_bones.new(b); e.head = h; e.tail = Vector(h) + Vector((0, .02, 0)); e.roll = 0
 for b, p in PAR.items():
     if p: ad.edit_bones[b].parent = ad.edit_bones[p]
 bpy.ops.object.mode_set(mode='OBJECT')
-def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, ham=0, gr=None):
+def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, empty=False, gr=None):
     """w: pistol. hl, pl: left hand matrix and finger pose. Returns each bone's movement from rest, in camera space."""
     X = {'root': np.eye(4), 'weapon': w}
     for s, G, pose in (('R', w @ (GR if gr is None else gr), pr or PR), ('L', hl, pl)):
@@ -232,8 +213,9 @@ def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, ham=0, gr=No
             y = unit(p1 - p0); z = unit(up - y * y.dot(up)); x = np.cross(y, z); m = np.eye(4); m[:3, :3] = np.array([x, y, z]).T; m[:3, 3] = p0; return m @ T4(-np.asarray(HEAD[b]))
         back = M[:3, :3] @ np.array([0, 0, 1.]); X['forearm.' + s] = aim('forearm.' + s, el, wr, back)
         y = unit(el - sh); tw = unit(back - y * y.dot(back)); X['upper_arm.' + s] = aim('upper_arm.' + s, sh, el, tw)
-    p = np.asarray(HEAD['trigger']); q = np.asarray(HEAD['hammer'])
-    X.update(slide=w @ T4((0, -slide, 0)), magazine=w if mag is None else mag, magazine2=w @ T4((0, -.3, -1.5)) if mag2 is None else mag2, trigger=w @ about(p, (1, 0, 0), trig), hammer=w @ about(q, (1, 0, 0), ham), muzzle=w, beam=w); return X
+    p = np.asarray(HEAD['trigger']); m1 = w if mag is None else mag
+    X.update(slide=w @ T4((0, -slide, 0)), magazine=m1, rounds=m1 @ T4(AX * -.045) if empty else m1,      # an empty magazine keeps its rounds out of sight inside its body
+             magazine2=w @ T4((0, -.3, -1.5)) if mag2 is None else mag2, trigger=w @ about(p, (1, 0, 0), trig), muzzle=w, beam=w); return X
 def clip(name, n, fn):
     prev = {}; A.animation_data_create(); act = bpy.data.actions.new(name); act.use_fake_user = True; A.animation_data.action = act
     for f in range(n + 1):
@@ -305,16 +287,7 @@ for s in 'RL':
     bind(o)
 bpy.ops.object.select_all(action='DESELECT')
 for o in parts: o.select_set(True)
-bpy.context.view_layer.objects.active = next(o for o in parts if o.name == 'Pistol_Frame'); bpy.ops.object.join(); G = bpy.context.object; G.name = G.data.name = 'Pistol'; G.modifiers.clear(); bind(G)
-import bmesh                                    # the pistol model has slivers and unmapped triangles that render as black dots
-bm = bmesh.new(); bm.from_mesh(G.data); bmesh.ops.triangulate(bm, faces=bm.faces); uvl = bm.loops.layers.uv.active; dead = []
-for f in bm.faces:
-    a, b, c = (l[uvl].uv for l in f.loops)
-    if f.calc_area() < 1e-10: dead.append(f)
-    elif abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) < 1e-9:
-        m0 = (a + b + c) / 3
-        for l, d in zip(f.loops, ((0, 0), (.0008, 0), (0, .0008))): l[uvl].uv = m0 + Vector(d)
-print('pistol: removed', len(dead), 'sliver triangles'); bmesh.ops.delete(bm, geom=dead, context='FACES_ONLY'); bm.to_mesh(G.data); bm.free(); G.data.shade_smooth_by_angle(angle=rad(40)) if hasattr(G.data, 'shade_smooth_by_angle') else None
+bpy.context.view_layer.objects.active = next(o for o in parts if o.name.startswith('Frame')); bpy.ops.object.join(); G = bpy.context.object; G.name = G.data.name = 'Pistol'; G.modifiers.clear(); bind(G); print('PISTOL', len(G.data.polygons), 'triangles')
 for o in list(bpy.data.objects):
     if o is not A and o.parent is not A: bpy.data.objects.remove(o)
 A.animation_data.action = bpy.data.actions['idle']; bpy.context.scene.frame_set(0)
