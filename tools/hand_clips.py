@@ -18,37 +18,44 @@ FAR = np.array([-.20, -.13, -.36])           # a magazine down by the belt, seen
 SL = lambda v: T4(np.array([v[0], v[1], 0]) + AX * v[2])       # sideways, forward, along the magazine
 def off_mag(m, a):                            # tips a carried magazine about its base; it straightens as it nears the grip
     return m @ T4(MB) @ R4((0, 1, 0), a) @ R4((1, 0, 0), -.6 * a) @ T4(-MB)
-def reload_pose(t, k, w=None, h=None):
-    if w is None: w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); h = off_mag(w @ SL(curve(k['hold'], t)), one(k['tip'], t))      # h: the magazine in the left hand
-    u = one(k['away'], t); push = one(k['push'], t)           # push: the palm drives the magazine home, then lets go below it
-    grab = h @ SL((0, 0, -push)) @ (mix(GM, GM2, one(k['two'], t)) if 'two' in k else GM)
-    op = one(k['open'], t); g2 = one(k['two'], t) if 'two' in k else 0
-    pl = blend((PS, (1 - u) * (1 - op)), (PM, u * (1 - op) * (1 - g2)), (PM2, u * (1 - op) * g2), (OPENP, op + 1e-6))
+def reload_pose(t, k):
+    w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); h = off_mag(w @ SL(curve(k['hold'], t)), one(k['tip'], t))      # h: the magazine in the left hand
+    u = one(k['away'], t); push = one(k['push'], t); op = one(k['open'], t)           # push: the palm drives the magazine home, then lets go below it
+    grab = h @ SL((0, 0, -push)) @ GM
+    pl = blend((PS, (1 - u) * (1 - op)), (PM, u * (1 - op)), (OPENP, op + 1e-6))
     pr = PR if 'thumb' not in k else {**PR, 'thumb': [a + (b - a) * one(k['thumb'], t) for a, b in zip(PR['thumb'], PT)]}
     pr = {**pr, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]}      # finger off the trigger, straight along the frame
     swing = w[:3, :3] @ np.array([-.030, .004, -.012]) * 4 * u * (1 - u)       # the left hand comes and goes round the side of the trigger guard, not through it
     return w, h, dict(w=w, hl=T4(swing) @ mix(w @ GS, grab, u), pl=pl, pr=pr)
 
-# 1. Magazine still has rounds: the fresh one comes up beside the grip, the old one drops out next to it, they trade places in the
-# hand, the fresh one goes in and the old one stays in the hand and is put away. Both are side by side as the player sees them.
-EV = lambda e, n, a: EX * e + EN * n + AX * a      # across the view, towards the player, up along the magazine; zero is seated in the grip
-TILT, TROT = np.array([.040, -.070, .098]), np.array([47, 20, 45]); FARV = np.array([FAR[0], FAR[1], 0]) + AX * FAR[2]
-TOUT, TIN = 1.04, 1.76                              # the old magazine lets go; the fresh one clicks in (sounds in player.gd and game.js)
+# 1. Magazine still has rounds, after the second reference: the left hand brings the fresh magazine lying across its fingers, pinches the used one
+# with thumb and index finger and pulls it out, turns so the fresh one points into the grip, drives it home with the palm, and leaves with the
+# used one. The pistol then rolls over for a glance at its other side. Reference time is clip time + 0.8 s.
+from mathutils import Quaternion
+RV = lambda R: np.array(Matrix((R @ tf(z3, WR)[:3, :3].T).tolist()).to_quaternion().to_exponential_map())
+LOOK = tf(z3, (44, -30, 20))[:3, :3]; EV = lambda e, n, a: EX * e + EN * n + AX * a     # across the view, towards the player, along the magazine
+TP = np.array([.046, -.115, .098]); LP = np.array([-.004, -.10, .020])
 TAC = dict(
-    gun=[(0, z3), (.10, (.004, -.01, .012)), (.34, TILT + (0, .004, -.012)), (.55, TILT), (.84, TILT + (-.003, 0, .004)), (1.04, TILT), (1.12, TILT + (0, 0, .007)), (1.30, TILT), (1.62, TILT + (.004, 0, .004)), (1.76, TILT + (-.002, 0, .014)), (1.86, TILT + (0, 0, .002)), (2.45, TILT), (2.72, TILT * .5 + (0, 0, -.004)), (2.90, z3), (3.2, z3)],
-    rot=[(0, z3), (.10, (5, 2, 5)), (.34, TROT * .94), (.55, TROT), (.84, TROT + (1, 2, 1)), (1.04, TROT), (1.12, TROT + (-2, 2, 2)), (1.30, TROT), (1.62, TROT + (1, 2, 1)), (1.76, TROT + (5, 3, -2)), (1.88, TROT + (1, 1, 0)), (2.45, TROT), (2.72, TROT * .5), (2.90, z3), (3.2, z3)],
-    # where the first of the hand's two places is
-    hand=[(.36, FARV), (.66, EV(-.075, .020, -.120)), (.82, EV(-.054, .022, -.050)), (1.02, EV(-.052, .022, -.046)), (1.14, EV(-.046, .010, -.092)), (1.28, EV(-.041, 0, -.158)), (1.36, EV(-.041, 0, -.170)), (1.50, EV(-.041, 0, -.160)), (1.60, EV(-.042, .004, -.116)), (1.70, EV(-.050, .020, -.062)), (1.78, EV(-.056, .026, -.048)), (1.98, EV(-.064, .026, -.052)), (2.36, FARV)],
-    tip=[(.36, 28), (.80, 4), (1.0, 0), (1.80, 0), (2.02, 5), (2.32, 26)],
-    away=[(0, 0), (.02, 0), (.32, 1), (2.48, 1), (2.88, 0)], open=[(0, 0), (.08, .75), (.24, .5), (.34, 0), (1.12, 0), (1.20, .22), (1.28, 0), (1.32, 0), (1.40, .20), (1.48, 0), (1.62, 0), (1.70, .15), (1.78, 0), (2.50, 0), (2.68, .6), (2.88, 0)],
-    two=[(1.12, 0), (1.26, 1), (1.60, 1), (1.72, 0)], finger=[(0, 0), (.15, 1), (2.68, 1), (2.93, 0)],
-    turn=[(1.29, 0), (1.49, 1)], out=[(TOUT, z3), (1.12, EV(0, 0, -.022)), (1.28, EV(0, 0, -.158))], home=[(1.50, EV(0, 0, -.160)), (1.60, EV(0, 0, -.116)), (1.70, EV(0, 0, -.030)), (TIN, z3)])
+    gun=[(0, z3), (.07, (.004, -.02, .010)), (.24, TP + (-.006, 0, .006)), (.40, TP), (.56, TP), (.64, TP + (.004, 0, .010)), (.76, TP), (1.10, TP + (-.004, 0, 0)), (1.34, TP + (.002, 0, .003)), (1.52, TP + (-.004, 0, -.002)), (1.66, TP + (-.002, 0, .016)), (1.80, TP + (-.004, 0, .010)), (2.08, LP), (2.26, LP + (-.004, 0, -.004)), (2.40, LP), (2.62, LP * .45), (2.84, z3), (3.2, z3)],
+    rot=[(0, z3), (.07, RV(RT) * .32), (.24, RV(RT) * .97), (.40, RV(RT)), (.56, RV(RT)), (.64, RV(R4((0, 1, 0), -3)[:3, :3] @ RT)), (.76, RV(RT)), (1.10, RV(R4((0, 1, 0), 4)[:3, :3] @ RT)), (1.52, RV(R4((0, 1, 0), 3)[:3, :3] @ RT)), (1.66, RV(R4((0, 1, 0), 6)[:3, :3] @ RT)), (1.80, RV(R4((0, 1, 0), 8)[:3, :3] @ RT)), (2.08, RV(LOOK)), (2.26, RV(LOOK) * 1.05), (2.40, RV(LOOK)), (2.62, RV(LOOK) * .45), (2.84, z3), (3.2, z3)],
+    # base of the fresh magazine, which is the corner of the L; zero is where it is when the used one is still seated
+    at=[(.30, EV(-.10, .02, -.30)), (.44, EV(-.035, .015, -.075)), (.54, z3), (.60, z3), (.68, EV(0, 0, -.040)), (.80, EV(-.016, .006, -.112)), (.94, EV(-.022, .006, -.108))],
+    turn=[(.72, 0), (.80, .20), (.94, .58), (1.06, .72), (1.18, .70), (1.33, .34), (1.47, .16), (1.60, .08), (1.78, .10), (1.92, .35)],
+    over=[(.88, z3), (1.02, EV(0, -.014, -.006)), (1.12, EV(-.006, -.024, -.024)), (1.22, EV(-.018, -.016, -.056)), (1.36, EV(-.036, .038, -.062)), (1.52, EV(-.039, .039, -.036)), (1.62, EV(-.039, .039, -.032)), (1.70, EV(-.041, .044, -.034)), (1.80, EV(-.050, .056, -.042))],
+    seat=[(.94, -.135), (1.04, -.112), (1.16, -.092), (1.26, -.080), (1.40, -.050), (1.52, -.020), (1.62, 0)],
+    leave=[(1.76, z3), (1.86, EV(-.050, .010, -.050)), (1.98, EV(-.11, .02, -.24))],
+    away=[(0, 0), (.02, 0), (.26, 1), (2.36, 1), (2.76, 0)], open=[(0, 0), (.07, .75), (.20, .4), (.30, 0), (2.36, 0), (2.56, .6), (2.78, 0)],
+    pinch=[(.30, .45), (.46, .45), (.58, 0)], flat=[(1.22, 0), (1.42, .55), (1.68, .55), (1.80, 0)], finger=[(0, 0), (.12, 1), (2.52, 1), (2.80, 0)])
 def reload_tactical(f):
-    t = f / 30; k = dict(TAC, hold=[(0, z3)], push=[(0, 0)]); p = curve(k['hand'], t); w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); h = off_mag(w @ T4(p), one(k['tip'], t))
-    _, _, o = reload_pose(t, k, w, h); a = one(k['turn'], t) * 180; c = MB + D2 / 2; swap = lambda s: w @ T4(p + D2 / 2 + (R4(AX, -a) @ np.array([*(D2 / 2 * s), 1]))[:3])
-    fresh = None if t < .28 else h if t < 1.29 else swap(-1) if t < 1.50 else w @ T4(curve(k['home'], t))
-    old = w @ T4(curve(k['out'], t)) if t < 1.29 else swap(1) if t < 1.50 else h
-    return dict(o, mag=old, mag2=fresh)
+    t = f / 30; k = TAC; e = curve(k['rot'], t); w = T4(WP + curve(k['gun'], t)); w[:3, :3] = np.array(Quaternion(e.tolist()).to_matrix()) @ tf(z3, WR)[:3, :3] if np.linalg.norm(e) > 1e-6 else tf(z3, WR)[:3, :3]
+    seat = MB + AX * one(k['seat'], t); v = float(np.clip((t - .84) / .20, 0, 1)); v = v * v * (3 - 2 * v)      # the corner of the L goes from the used magazine's path to the fresh one's
+    corner = (LB + curve(k['at'], t)) * (1 - v) + (seat - AX * .004 * one(k['flat'], t)) * v + curve(k['leave'], t) + curve(k['over'], t); LOW = AX * .008; M = w @ T4(corner - LOW) @ R4(EN, QN * one(k['turn'], t)) @ T4(-LB)
+    u = one(k['away'], t); op = one(k['open'], t); pi, fl = one(k['pinch'], t), one(k['flat'], t); L = {g: [a + (b - a) * (pi if g in ('thumb', 'index') else fl) for a, b in zip(PL[g], OPENP[g])] for g in FING}
+    swing = w[:3, :3] @ np.array([-.030, .004, -.012]) * 4 * u * (1 - u)
+    old = w if t < .60 else M @ T4(LOW); new = None if t < .24 else mix(M @ LM, w @ T4(seat - MB), float(np.clip((t - .90) / .18, 0, 1)))
+    if t > 2.02: old = new = None                            # put away; from here the one in the grip is the pistol's own again
+    if .60 <= t < .68: old = w @ T4(curve(k['at'], t))
+    return dict(w=w, hl=T4(swing) @ mix(w @ GS, M @ GL, u), pl=blend((PS, (1 - u) * (1 - op)), (L, u * (1 - op)), (OPENP, op + 1e-6)), pr={**PR, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]}, mag=old, mag2=new)
 
 # 2 and 3. Magazine empty, slide locked back: the old magazine drops free on its own.
 def reload_empty(f, k):

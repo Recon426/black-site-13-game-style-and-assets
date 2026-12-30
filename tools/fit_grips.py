@@ -94,10 +94,12 @@ def carry(m, pose, X, J, F):
     c['thumb'] = .04 * mm(ap(m @ X['thumb3'], padof('thumb')), on(-6, 105, -22)) ** 2 + 20 * (1 - unit(t[3] - t[1]).dot(AX)); return c
 old = RELOAD.T @ np.array((.60, .70, .40)); f0 = unit(AX * 1.1 + unit(old) * .5); c0 = unit(np.array([.75, -.65, 0])); c0 = unit(c0 - f0 * f0.dot(c0)); GM = np.eye(4); GM[:3, :3] = np.array([f0, np.cross(c0, f0), c0]).T; GM[:3, 3] = MB - GM[:3, :3] @ np.array([.052, 0, .038])
 print('  magazine axis as seen', (RELOAD @ AX).round(2), 'old fingers', old.round(2)); GM, PM = fit('magazine', FM, GM, {**{g: [0, 5, 20, 10] for g in FING[1:]}, 'thumb': [20, 0, -5, -5]}, carry, touch=dict(index=1, middle=1, ring=1, pinky=.5))
-# two magazines side by side: the first as above, the other three fingers reach round the second
-print('  second magazine at', (D2 * 1000).round(), 'mm; seen as', (RELOAD @ D2 * 1000).round()); F2 = np.minimum(FM, field(mv + D2, mf))
-def carry2(m, pose, X, J, F):
-    i, t = J['index'], J['thumb']; c = dict(base=.02 * mm(ap(m, (.052, 0, .038)), MB + AX * .006 + D2 * .2) ** 2, index=10 * (1 - unit(i[3] - i[1]).dot(AX)))
-    c['thumb'] = .04 * mm(ap(m @ X['thumb3'], padof('thumb')), on(-6, 105, -22)) ** 2 + 20 * (1 - unit(t[3] - t[1]).dot(AX)); return c
-GM2, PM2 = fit('two magazines', F2, GM, PM, carry2, touch=dict(index=1, middle=1, ring=1, pinky=.5))
-np.savez(SRC + 'grips.npz', GR=GR, GS=GS, PR=[PR[g] for g in FING], PS=[PS[g] for g in FING], PI=PI, PT=PT, GM=GM, GM2=GM2, PM2=[PM2[g] for g in FING], PM=[PM[g] for g in FING]); print('fitted in', round(time.time() - T0), 's')
+# the L hold of a tactical reload: the last three fingers curl round the fresh magazine, which lies across them and sticks out past the
+# little finger; thumb and index finger pinch the used one, which stands up square to it
+F2 = np.minimum(FM, field(ap(LM, mv), mf))
+def ell(m, pose, X, J, F):
+    a = MB + AX * .045; c = dict(index=.05 * mm(ap(m @ X['index3'], padof('index')), a - EN * .015 + AX * .012) ** 2, thumb=.05 * mm(ap(m @ X['thumb3'], padof('thumb')), a + EN * .015 - AX * .008) ** 2)
+    c['lies'] = .02 * mm(ap(m, (.078, .022, .030)), LB) ** 2; c['curl'] = 30 * sum(1 - unit(J[g][3] - J[g][2]).dot(unit(EN * .75 - AX * .65)) for g in FING[2:]) / 3; return c
+f0 = AX; c0 = EN; GL = np.eye(4); GL[:3, :3] = np.array([f0, np.cross(c0, f0), c0]).T; GL[:3, 3] = LB - GL[:3, :3] @ np.array([.078, .022, .030])
+print('  index side as seen', (RT @ GL[:3, 1]).round(2), 'palm', (RT @ GL[:3, 2]).round(2)); GL, PL = fit('L hold', F2, GL, {'index': [0, 5, 10, 5], 'middle': [0, 45, 50, 25], 'ring': [0, 45, 50, 25], 'pinky': [0, 45, 50, 25], 'thumb': [0, 0, 0, 0]}, ell, touch=dict(index=.5, middle=1, ring=1, pinky=1))
+np.savez(SRC + 'grips.npz', GR=GR, GS=GS, PR=[PR[g] for g in FING], PS=[PS[g] for g in FING], PI=PI, PT=PT, GM=GM, GL=GL, PL=[PL[g] for g in FING], PM=[PM[g] for g in FING]); print('fitted in', round(time.time() - T0), 's')

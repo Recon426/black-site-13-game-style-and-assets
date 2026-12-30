@@ -8,7 +8,7 @@ const bytes=k=>{const s=atob(D.files[k]),u=new Uint8Array(s.length);for(let i=0;
 const touch=matchMedia('(pointer:coarse)').matches;
 // ---------------------------------------------------------------- settings from the Godot scripts
 const WALK=3,SPRINT=5.2,CROUCH=1.6,ACC=12,REACH=2.4,MAG=7,FIRE_DELAY=.22,SLIDE_LOCK=.032;
-const CUES={reload_tactical:[[1.08,'reload_mag_out'],[1.72,'reload_mag_in']],reload_speed:[[.3,'reload_mag_out'],[.73,'reload_mag_in'],[.93,'reload_slide']],reload_slide_stop:[[.19,'reload_mag_out'],[.79,'reload_mag_in'],[1.12,'reload_slide']]};let empties=0;
+const CUES={reload_tactical:[[.62,'reload_mag_out'],[1.6,'reload_mag_in']],reload_speed:[[.3,'reload_mag_out'],[.73,'reload_mag_in'],[.93,'reload_slide']],reload_slide_stop:[[.19,'reload_mag_out'],[.79,'reload_mag_in'],[1.12,'reload_slide']]};let empties=0;
 let sens=.0022,vol=.9;
 // ---------------------------------------------------------------- renderer
 let R;try{R=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser has no WebGL, so the game cannot run here. Try Chrome, Edge or Firefox on a computer.';throw e}

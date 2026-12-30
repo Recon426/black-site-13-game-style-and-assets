@@ -178,12 +178,18 @@ def seat(phi, web, tilt=.05, press=.003):
 GR = seat(PHI, (WX, -.050, WZ))
 AX = unit((0, .3, 1)); MB = wp(375, 329)       # magazine direction and bottom, in pistol space
 RELOAD = tf((.09, .30, -.075), (48, 20, 48))[:3, :3]       # how the pistol is held during a reload; the grip below is given as the camera sees it
-EX = RELOAD.T @ np.array([1., 0, 0]); EX = unit(EX - AX * AX.dot(EX)); EN = np.cross(EX, AX); EN = EN * np.sign(-(RELOAD @ EN)[1])       # across the player's view, and towards the player, both square to the magazine
-D2 = EX * .041                                              # from the first magazine in the hand to the second: side by side as the player sees them
+# tactical reload: how the pistol is held, measured from the reference (magazine at 33 degrees on screen, slide at 122, both leaning away from the player)
+_c = lambda a, d: np.array([math.cos(rad(a)) * math.cos(rad(d)), math.sin(rad(d)), math.sin(rad(a)) * math.cos(rad(d))])
+def _frame(a, b): a = unit(a); b = unit(b - a * a.dot(b)); return np.array([a, b, np.cross(a, b)]).T
+RT = _frame(_c(33, 32), _c(122, 32)) @ _frame(AX, np.array([0, 1., 0])).T
+EX = RT.T @ np.array([1., 0, 0]); EX = unit(EX - AX * AX.dot(EX)); EN = np.cross(EX, AX)            # across the player's view, and towards the player, both square to the magazine
+if (RT @ EN)[1] > 0: EX, EN = EX, -EN
+QN = 90 if (R4(EN, 90)[:3, :3] @ AX).dot(EX) < 0 else -90                                          # turns the hand anticlockwise as the player sees it
+LB = MB - EX * .012 - AX * .027; LM = T4(LB) @ R4(EN, -QN) @ T4(-MB)                               # the L hold: the fresh magazine lies across the fingers, square to the old one
 PR = START
 if os.environ.get('FIT') or not os.path.exists(SRC + 'grips.npz'): exec(open(ROOT + 'tools/fit_grips.py').read())
 g_ = np.load(SRC + 'grips.npz'); GR, GS, PI, PT = g_['GR'], g_['GS'], list(g_['PI']), list(g_['PT']); PR, PS = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PR', 'PS'))
-GM, GM2 = g_['GM'], g_['GM2']; PM, PM2 = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PM', 'PM2'))        # one magazine, and two side by side
+GM, GL = g_['GM'], g_['GL']; PM, PL = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PM', 'PL'))        # one magazine, and the L hold on two
 def blend(*pw):
     s = sum(w for _, w in pw); return {g: [sum(p[g][i] * w for p, w in pw) / s for i in range(4)] for g in FING}
 
