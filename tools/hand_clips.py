@@ -18,8 +18,8 @@ FAR = np.array([-.20, -.13, -.36])           # a magazine down by the belt, seen
 SL = lambda v: T4(np.array([v[0], v[1], 0]) + AX * v[2])       # sideways, forward, along the magazine
 def off_mag(m, a):                            # tips a carried magazine about its base; it straightens as it nears the grip
     return m @ T4(MB) @ R4((0, 1, 0), a) @ R4((1, 0, 0), -.6 * a) @ T4(-MB)
-def reload_pose(t, k):
-    w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); h = off_mag(w @ SL(curve(k['hold'], t)), one(k['tip'], t))      # h: the magazine in the left hand
+def reload_pose(t, k, w=None, h=None):
+    if w is None: w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); h = off_mag(w @ SL(curve(k['hold'], t)), one(k['tip'], t))      # h: the magazine in the left hand
     u = one(k['away'], t); push = one(k['push'], t)           # push: the palm drives the magazine home, then lets go below it
     grab = h @ SL((0, 0, -push)) @ (mix(GM, GM2, one(k['two'], t)) if 'two' in k else GM)
     op = one(k['open'], t); g2 = one(k['two'], t) if 'two' in k else 0
@@ -29,21 +29,26 @@ def reload_pose(t, k):
     swing = w[:3, :3] @ np.array([-.030, .004, -.012]) * 4 * u * (1 - u)       # the left hand comes and goes round the side of the trigger guard, not through it
     return w, h, dict(w=w, hl=T4(swing) @ mix(w @ GS, grab, u), pl=pl, pr=pr)
 
-# 1. Magazine still has rounds: the fresh one comes up beside the grip, the old one is kept and put away.
-TILT, TROT = np.array([.040, -.070, .098]), np.array([47, 20, 45])
+# 1. Magazine still has rounds: the fresh one comes up beside the grip, the old one drops out next to it, they trade places in the
+# hand, the fresh one goes in and the old one stays in the hand and is put away. Both are side by side as the player sees them.
+EV = lambda e, n, a: EX * e + EN * n + AX * a      # across the view, towards the player, up along the magazine; zero is seated in the grip
+TILT, TROT = np.array([.040, -.070, .098]), np.array([47, 20, 45]); FARV = np.array([FAR[0], FAR[1], 0]) + AX * FAR[2]
+TOUT, TIN = 1.04, 1.76                              # the old magazine lets go; the fresh one clicks in (sounds in player.gd and game.js)
 TAC = dict(
-    gun=[(0, z3), (.10, (.004, -.01, .012)), (.34, TILT + (0, .004, -.012)), (.55, TILT), (.84, TILT + (-.003, 0, .004)), (1.10, TILT), (1.24, TILT + (.006, 0, .008)), (1.40, TILT + (.002, 0, .012)), (1.50, TILT + (-.004, 0, .004)), (1.60, TILT + (-.012, 0, -.020)), (1.68, TILT + (-.008, 0, -.010)), (1.82, TILT + (.004, 0, -.012)), (2.45, TILT + (.002, 0, 0)), (2.72, TILT + (-.002, 0, -.012)), (2.84, TILT * .5), (2.95, z3)],
-    rot=[(0, z3), (.10, (5, 2, 5)), (.34, TROT * .94), (.55, TROT), (.84, TROT + (1, 2, 1)), (1.10, TROT), (1.24, TROT + (-2, 2, 2)), (1.40, TROT + (4, 3, 1)), (1.50, TROT + (6, 4, -2)), (1.60, TROT + (13, 4, -7)), (1.68, TROT + (10, 3, -5)), (1.82, TROT + (3, 1, 0)), (2.45, TROT), (2.72, TROT + (-4, -2, -3)), (2.84, TROT * .5), (2.95, z3)],
-    hold=[(.40, FAR), (.72, (-.10, .02, -.15)), (.88, (-.062, .02, -.045)), (.98, (-.040, .012, -.030)), (1.06, (-2 * S1, .0, -.014)), (1.13, (-2 * S1, 0, -.016)), (1.24, (-.024, -.004, -.15)), (1.30, (-.026, -.006, -.18)), (1.365, (-.001, 0, -.114)), (1.40, (0, 0, -.080)), (1.46, z3), (1.52, z3), (1.60, (-.045, .008, -.012)), (1.72, (-.066, .012, -.006)), (1.80, (-.070, .010, -.020)), (1.95, (-.12, -.02, -.17)), (2.12, FAR)],
-    tip=[(.40, 28), (.88, 5), (1.04, 0), (1.52, 0), (1.72, 4), (2.12, 26)],
-    away=[(0, 0), (.02, 0), (.34, 1), (2.50, 1), (2.90, 0)], push=[(0, 0), (3, 0)], open=[(0, 0), (.08, .75), (.24, .5), (.36, 0), (.98, 0), (1.04, .30), (1.10, 0), (2.52, 0), (2.70, .6), (2.90, 0)],
-    two=[(1.02, 0), (1.10, 1), (1.46, 1), (1.56, 0)], finger=[(0, 0), (.15, 1), (2.7, 1), (2.95, 0)])
+    gun=[(0, z3), (.10, (.004, -.01, .012)), (.34, TILT + (0, .004, -.012)), (.55, TILT), (.84, TILT + (-.003, 0, .004)), (1.04, TILT), (1.12, TILT + (0, 0, .007)), (1.30, TILT), (1.62, TILT + (.004, 0, .004)), (1.76, TILT + (-.002, 0, .014)), (1.86, TILT + (0, 0, .002)), (2.45, TILT), (2.72, TILT * .5 + (0, 0, -.004)), (2.90, z3), (3.2, z3)],
+    rot=[(0, z3), (.10, (5, 2, 5)), (.34, TROT * .94), (.55, TROT), (.84, TROT + (1, 2, 1)), (1.04, TROT), (1.12, TROT + (-2, 2, 2)), (1.30, TROT), (1.62, TROT + (1, 2, 1)), (1.76, TROT + (5, 3, -2)), (1.88, TROT + (1, 1, 0)), (2.45, TROT), (2.72, TROT * .5), (2.90, z3), (3.2, z3)],
+    # where the first of the hand's two places is
+    hand=[(.36, FARV), (.66, EV(-.075, .020, -.120)), (.82, EV(-.054, .022, -.050)), (1.02, EV(-.052, .022, -.046)), (1.14, EV(-.046, .010, -.092)), (1.28, EV(-.041, 0, -.158)), (1.36, EV(-.041, 0, -.170)), (1.50, EV(-.041, 0, -.160)), (1.60, EV(-.042, .004, -.116)), (1.70, EV(-.050, .020, -.062)), (1.78, EV(-.056, .026, -.048)), (1.98, EV(-.064, .026, -.052)), (2.36, FARV)],
+    tip=[(.36, 28), (.80, 4), (1.0, 0), (1.80, 0), (2.02, 5), (2.32, 26)],
+    away=[(0, 0), (.02, 0), (.32, 1), (2.48, 1), (2.88, 0)], open=[(0, 0), (.08, .75), (.24, .5), (.34, 0), (1.12, 0), (1.20, .22), (1.28, 0), (1.32, 0), (1.40, .20), (1.48, 0), (1.62, 0), (1.70, .15), (1.78, 0), (2.50, 0), (2.68, .6), (2.88, 0)],
+    two=[(1.12, 0), (1.26, 1), (1.60, 1), (1.72, 0)], finger=[(0, 0), (.15, 1), (2.68, 1), (2.93, 0)],
+    turn=[(1.29, 0), (1.49, 1)], out=[(TOUT, z3), (1.12, EV(0, 0, -.022)), (1.28, EV(0, 0, -.158))], home=[(1.50, EV(0, 0, -.160)), (1.60, EV(0, 0, -.116)), (1.70, EV(0, 0, -.030)), (TIN, z3)])
 def reload_tactical(f):
-    t = f / 30; w, h, o = reload_pose(t, TAC); s = one([(1.26, -1), (1.34, 1)], t)           # which side of the hand each magazine is on
-    # fresh: carried up in the hand, then into the grip. Old: pulled down with it, kept, shown, stowed.
-    new = None if t < .30 else (w if t >= 1.46 else h @ T4((-S1 + S1 * one([(1.0, 1), (1.08, 0)], t) + 0 if t < 1.26 else (S1 * s - S1) * 1. + 0, 0, 0)))
-    old = w if t < 1.08 else h @ T4((S1 * -s + S1 if t < 1.36 else 0 if t > 1.54 else -2 * S1 * (1 - one([(1.46, 0), (1.54, 1)], t)), 0, 0))
-    return dict(o, mag=old, mag2=new)
+    t = f / 30; k = dict(TAC, hold=[(0, z3)], push=[(0, 0)]); p = curve(k['hand'], t); w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); h = off_mag(w @ T4(p), one(k['tip'], t))
+    _, _, o = reload_pose(t, k, w, h); a = one(k['turn'], t) * 180; c = MB + D2 / 2; swap = lambda s: w @ T4(p + D2 / 2 + (R4(AX, -a) @ np.array([*(D2 / 2 * s), 1]))[:3])
+    fresh = None if t < .28 else h if t < 1.29 else swap(-1) if t < 1.50 else w @ T4(curve(k['home'], t))
+    old = w @ T4(curve(k['out'], t)) if t < 1.29 else swap(1) if t < 1.50 else h
+    return dict(o, mag=old, mag2=fresh)
 
 # 2 and 3. Magazine empty, slide locked back: the old magazine drops free on its own.
 def reload_empty(f, k):

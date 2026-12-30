@@ -94,4 +94,10 @@ def carry(m, pose, X, J, F):
     c['thumb'] = .04 * mm(ap(m @ X['thumb3'], padof('thumb')), on(-6, 105, -22)) ** 2 + 20 * (1 - unit(t[3] - t[1]).dot(AX)); return c
 old = RELOAD.T @ np.array((.60, .70, .40)); f0 = unit(AX * 1.1 + unit(old) * .5); c0 = unit(np.array([.75, -.65, 0])); c0 = unit(c0 - f0 * f0.dot(c0)); GM = np.eye(4); GM[:3, :3] = np.array([f0, np.cross(c0, f0), c0]).T; GM[:3, 3] = MB - GM[:3, :3] @ np.array([.052, 0, .038])
 print('  magazine axis as seen', (RELOAD @ AX).round(2), 'old fingers', old.round(2)); GM, PM = fit('magazine', FM, GM, {**{g: [0, 5, 20, 10] for g in FING[1:]}, 'thumb': [20, 0, -5, -5]}, carry, touch=dict(index=1, middle=1, ring=1, pinky=.5))
-np.savez(SRC + 'grips.npz', GR=GR, GS=GS, PR=[PR[g] for g in FING], PS=[PS[g] for g in FING], PI=PI, PT=PT, GM=GM, PM=[PM[g] for g in FING]); print('fitted in', round(time.time() - T0), 's')
+# two magazines side by side: the first as above, the other three fingers reach round the second
+print('  second magazine at', (D2 * 1000).round(), 'mm; seen as', (RELOAD @ D2 * 1000).round()); F2 = np.minimum(FM, field(mv + D2, mf))
+def carry2(m, pose, X, J, F):
+    i, t = J['index'], J['thumb']; c = dict(base=.02 * mm(ap(m, (.052, 0, .038)), MB + AX * .006 + D2 * .2) ** 2, index=10 * (1 - unit(i[3] - i[1]).dot(AX)))
+    c['thumb'] = .04 * mm(ap(m @ X['thumb3'], padof('thumb')), on(-6, 105, -22)) ** 2 + 20 * (1 - unit(t[3] - t[1]).dot(AX)); return c
+GM2, PM2 = fit('two magazines', F2, GM, PM, carry2, touch=dict(index=1, middle=1, ring=1, pinky=.5))
+np.savez(SRC + 'grips.npz', GR=GR, GS=GS, PR=[PR[g] for g in FING], PS=[PS[g] for g in FING], PI=PI, PT=PT, GM=GM, GM2=GM2, PM2=[PM2[g] for g in FING], PM=[PM[g] for g in FING]); print('fitted in', round(time.time() - T0), 's')

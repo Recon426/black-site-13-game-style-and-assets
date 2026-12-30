@@ -155,6 +155,12 @@ def solid(names, bounds, fill, h=1.):
 gv, gf = solid(['slide', 'frame', 'controls', 'light', 'trigger'], (40, 441, 67, 332, -40, 40), lambda u, v, w: np.minimum(PS_.magbody(u, v, w, True) - 2.5, PS_.magazine(u, v, w)))
 mv, mf = solid(['magazine'], (298, 422, 124, 334, -32, 32), lambda u, v, w: PS_.magbody(u, v, w))
 def bvh(v, f, off=(0, 0, 0)): return BVHTree.FromPolygons((v + np.asarray(off)).tolist(), f.tolist())
+def band():                                          # a painted band marks a loaded magazine, so the fresh one is easy to tell from the used one; the grip hides it once it is in
+    f_ = lambda u, v, w: np.maximum(np.maximum(PS_.magbody(u, v, w) - .45, abs(PS_.mag_coords(u, v)[1] - 57) - 7), -PS_.magbody(u, v, w) - 1.2)
+    v, f = solid([], (300, 400, 150, 215, -26, 26), f_, .5); me = bpy.data.meshes.new('MagazineBand'); me.from_pydata(v.tolist(), [], f.tolist()); o = bpy.data.objects.new('MagazineBand', me); COL.objects.link(o)
+    m = bpy.data.materials.new('MagazineBand'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.50, .36, .10, 1); b.inputs['Roughness'].default_value = .75; me.materials.append(m)
+    bpy.context.view_layer.objects.active = o; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, 1500 / len(me.polygons)); bpy.ops.object.modifier_apply(modifier='d'); o.data.uv_layers.new(name=parts[0].data.uv_layers.active.name); o.data.shade_smooth_by_angle(angle=rad(35)) if hasattr(o.data, 'shade_smooth_by_angle') else None; tag(o, 'magazine2'); parts.append(o); print('band', len(o.data.polygons), 'triangles')
+band()
 print('PISTOL', gv.min(0).round(3), gv.max(0).round(3)); GUN = bvh(gv, gf); MAGB = bvh(mv, mf)
 
 # ---- grips
@@ -172,18 +178,12 @@ def seat(phi, web, tilt=.05, press=.003):
 GR = seat(PHI, (WX, -.050, WZ))
 AX = unit((0, .3, 1)); MB = wp(375, 329)       # magazine direction and bottom, in pistol space
 RELOAD = tf((.09, .30, -.075), (48, 20, 48))[:3, :3]       # how the pistol is held during a reload; the grip below is given as the camera sees it
+EX = RELOAD.T @ np.array([1., 0, 0]); EX = unit(EX - AX * AX.dot(EX)); EN = np.cross(EX, AX); EN = EN * np.sign(-(RELOAD @ EN)[1])       # across the player's view, and towards the player, both square to the magazine
+D2 = EX * .041                                              # from the first magazine in the hand to the second: side by side as the player sees them
 PR = START
 if os.environ.get('FIT') or not os.path.exists(SRC + 'grips.npz'): exec(open(ROOT + 'tools/fit_grips.py').read())
 g_ = np.load(SRC + 'grips.npz'); GR, GS, PI, PT = g_['GR'], g_['GS'], list(g_['PI']), list(g_['PT']); PR, PS = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PR', 'PS'))
-print('left hand on a magazine')
-GM = place('L', MB + AX * .004, RELOAD.T @ np.array((.60, .70, .40)), RELOAD.T @ np.array((.55, -.60, .55)), [MAGB], at=(.066, .002))
-PM = close(GM, [MAGB], START); PM = reach(GM, [MAGB], {**PM, 'thumb': [45, 0, -6, -6]}, 'thumb', MB + AX * .055 + np.array([-.0118, -.002, 0]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
-S1 = .0147
-MAG2 = [bvh(mv, mf, (d, 0, 0)) for d in (-S1, S1)]
-print('left hand on two magazines')
-PM2 = close(GM @ T4((0, 0, 0)), MAG2, START); PM2['thumb'] = PM['thumb']; GM2 = T4((-S1, 0, 0)) @ GM
-PM2 = close(GM2, MAG2, START); PM2 = reach(GM2, MAG2, {**PM2, 'thumb': PM['thumb']}, 'thumb', MB + AX * .055 + np.array([-.0118 - S1, -.002, 0]), [(-10, 55), (-35, 45), (-30, 45), (-25, 60)])
-GM, PM = g_['GM'], {g: list(map(float, v)) for g, v in zip(FING, g_['PM'])}        # one magazine, from fit_grips.py; the hold on two is made above
+GM, GM2 = g_['GM'], g_['GM2']; PM, PM2 = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PM', 'PM2'))        # one magazine, and two side by side
 def blend(*pw):
     s = sum(w for _, w in pw); return {g: [sum(p[g][i] * w for p, w in pw) / s for i in range(4)] for g in FING}
 

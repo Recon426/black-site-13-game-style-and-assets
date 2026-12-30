@@ -37,7 +37,7 @@ const MAG_IN: AudioStream = preload("res://assets/audio/pistol/reload_mag_in.wav
 const SLIDE_SOUND: AudioStream = preload("res://assets/audio/pistol/reload_slide.wav")
 # Seconds into each reload clip at which its sounds play.
 const RELOAD_CUES := {
-	&"reload_tactical": [[1.08, MAG_OUT], [1.36, MAG_IN]],
+	&"reload_tactical": [[1.08, MAG_OUT], [1.72, MAG_IN]],
 	&"reload_speed": [[0.3, MAG_OUT], [0.73, MAG_IN], [0.93, SLIDE_SOUND]],
 	&"reload_slide_stop": [[0.19, MAG_OUT], [0.79, MAG_IN], [1.12, SLIDE_SOUND]],
 }
