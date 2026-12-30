@@ -7,7 +7,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp
 const bytes=k=>{const s=atob(D.files[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 const touch=matchMedia('(pointer:coarse)').matches;
 // ---------------------------------------------------------------- settings from the Godot scripts
-const WALK=3,SPRINT=5.2,CROUCH=1.6,ACC=12,REACH=2.4,MAG=7,FIRE_DELAY=.22,RELOAD=1.8;
+const WALK=3,SPRINT=5.2,CROUCH=1.6,ACC=12,REACH=2.4,MAG=7,FIRE_DELAY=.22,SLIDE_LOCK=.032;
+const CUES={reload_tactical:[[1.08,'reload_mag_out'],[1.36,'reload_mag_in']],reload_speed:[[.3,'reload_mag_out'],[.73,'reload_mag_in'],[.93,'reload_slide']],reload_slide_stop:[[.19,'reload_mag_out'],[.79,'reload_mag_in'],[1.12,'reload_slide']]};let empties=0;
 let sens=.0022,vol=.9;
 // ---------------------------------------------------------------- renderer
 let R;try{R=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser has no WebGL, so the game cannot run here. Try Chrome, Edge or Firefox on a computer.';throw e}
@@ -64,13 +65,13 @@ const spot=new T.SpotLight(new T.Color(1,.95,.85),45,24,27*Math.PI/180,.5,1.2);s
 const flash=new T.PointLight(new T.Color(1,.75,.4),0,7,1.3);S.add(flash);
 let sprite,holes=[];
 function playArms(n,blend,once){const a=arms.act[n];if(arms.cur&&arms.cur!==a&&blend){a.reset().play();arms.cur.crossFadeTo(a,blend,false)}else{arms.mix.stopAllAction();a.reset().play()}a.setLoop(once?T.LoopOnce:T.LoopRepeat);a.clampWhenFinished=true;arms.cur=a;clip=n;clipEnd=once?time+a.getClip().duration:0}
-function fire(){if(!P.canFire||P.reloading||P.dead)return;if(P.ammo<=0){sound('flashlight_click_1',{d:-8});if(P.reserve<=0)message('Out of ammo',1.5);return}P.canFire=false;P.ammo--;sound(pick(['m1911_shot_01','m1911_shot_02','m1911_shot_05']),{d:-4,rate:rnd(.96,1.04)});P.pitch=Math.min(1.45,P.pitch+.018);hud();playArms('fire',0,true);
+function fire(){if(!P.canFire||P.reloading||P.dead)return;if(P.ammo<=0){sound('flashlight_click_1',{d:-8});if(P.reserve<=0)message('Out of ammo',1.5);return}P.canFire=false;P.ammo--;P.locked=!P.ammo;sound(pick(['m1911_shot_01','m1911_shot_02','m1911_shot_05']),{d:-4,rate:rnd(.96,1.04)});P.pitch=Math.min(1.45,P.pitch+.018);hud();playArms('fire',0,true);
   sprite.visible=true;sprite.material.rotation=Math.random()*6.28;vFlash.intensity=.8;flash.intensity=9;after(.05,()=>{sprite.visible=false;vFlash.intensity=0;flash.intensity=0});
   const d=V(0,0,-1).applyQuaternion(cam.quaternion),o=cam.position,w=rayWorld(o,d,60);let best=w?w.t:60,g=null;for(const q of ghouls){if(q.state==='DEAD')continue;const t=q.ray(o,d);if(t!==null&&t<best){best=t;g=q}}
   const pt=o.clone().addScaledVector(d,best);if(g)g.hit(pt.y-g.pos.y>1.5?100:34,pt);else if(w&&w.box.tag!=='pickup')hole(pt,w);noise(P.pos,30);after(FIRE_DELAY,()=>P.canFire=true)}
 function hole(pt,w){const m=new T.Mesh(holeGeo,holeMat);m.position.copy(pt).addScaledVector(w.n,.004);m.quaternion.setFromUnitVectors(V(0,0,1),w.n);m.rotateZ(Math.random()*6.28);(w.box.tag==='door'?door.obj:S).attach(m);holes.push(m);if(holes.length>30)holes.shift().removeFromParent()}
 const holeGeo=new T.PlaneGeometry(.09,.09);let holeMat;
-function reload(){if(P.dead||P.reloading||P.ammo===MAG||P.reserve<=0)return;P.reloading=true;sound('pistol_reload_layer',{d:-8});playArms('reload',.08,true);after(RELOAD,()=>{P.reloading=false;if(P.dead)return;const n=Math.min(MAG-P.ammo,P.reserve);P.ammo+=n;P.reserve-=n;hud()})}
+function reload(){if(P.dead||P.reloading||P.ammo===MAG||P.reserve<=0)return;P.reloading=true;const c=P.ammo?'reload_tactical':empties++%2?'reload_slide_stop':'reload_speed';playArms(c,.08,true);for(const[t,n]of CUES[c])after(t,()=>{if(!P.dead)sound(n,{d:-8})});after(arms.act[c].getClip().duration,()=>{P.reloading=false;if(P.dead)return;P.locked=false;playArms('idle',0,false);const n=Math.min(MAG-P.ammo,P.reserve);P.ammo+=n;P.reserve-=n;hud()})}
 function light(){if(P.dead)return;spot.visible=!spot.visible;sound('flashlight_click_1',{d:-8})}
 function damage(n){if(P.dead)return;P.health=Math.max(0,P.health-n);sound('owlish_gasp1',{d:-8});hurtFlash();hud();if(!P.health){P.dead=true;arms.root.visible=false;$('prompt').textContent='';message('YOU DIED\n'+(touch?'Tap RELOAD':'Press R')+' to restart',0)}}
 function noise(at,r){for(const g of ghouls)g.hear(at,r)}
@@ -134,19 +135,19 @@ async function build(){const names=Object.keys(D.map);let n=0;const GL=new GLTFL
     else if(n.type==='Decal'){const c=n.modulate||[1,1,1],q=new T.Mesh(new T.PlaneGeometry(n.size[0],n.size[2]).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:texs[n.texture_albedo],color:new T.Color(...c.slice(0,3)),transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}));q.position.y=.012;q.receiveShadow=true;o.add(q);S.add(o)}
     else if(n.type==='CollisionShape3D'&&n.shape.size)boxes.push(new Box(m,n.shape.size));
     if(!special)for(const k of n.kids)go(k,o,m)})(D.scene,S,new T.Matrix4());
-  const g=lib['assets/player/arms/fps_arms_gloved.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');
+  const g=lib['assets/player/arms/fps_arms_gloved.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');arms.slide=g.scene.getObjectByName('slide');arms.slideRest=arms.slide.position.y;
   const mt=texs['assets/vfx/particles/muzzle_01.png'];sprite=new T.Sprite(new T.SpriteMaterial({map:mt,color:new T.Color(1,.8,.5),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sprite.scale.setScalar(.2);sprite.visible=false;VS.add(sprite);
   holeMat=new T.MeshStandardMaterial({map:texs['assets/decals/bullet/bullet_hole.png'],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,roughness:.9});
   const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(90,6,4,1)');gr.addColorStop(1,'rgba(60,2,2,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);puffMat=new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false});
   door.sync();bakeNav();reset()}
-function reset(){tasks=[];P.pos.copy(start);P.vel.set(0,0,0);Object.assign(P,{yaw:0,pitch:0,health:100,ammo:MAG,reserve:14,dead:false,eye:1.65,roll:0,canFire:true,reloading:false,step:0,speed:0});spot.visible=true;arms.root.visible=true;sprite.visible=false;vFlash.intensity=flash.intensity=0;door.reset();for(const g of ghouls)g.reset();for(const p of pickups)p.reset();for(const h of holes)h.removeFromParent();holes=[];arms.cur=null;playArms('draw',0,true);hud();
+function reset(){tasks=[];P.pos.copy(start);P.vel.set(0,0,0);Object.assign(P,{yaw:0,pitch:0,health:100,ammo:MAG,reserve:14,dead:false,eye:1.65,roll:0,canFire:true,reloading:false,locked:false,step:0,speed:0});spot.visible=true;arms.root.visible=true;sprite.visible=false;vFlash.intensity=flash.intensity=0;door.reset();for(const g of ghouls)g.reset();for(const p of pickups)p.reset();for(const h of holes)h.removeFromParent();holes=[];arms.cur=null;playArms('draw',0,true);hud();
   message(touch?'Left side: move (push far to sprint)   Right side: look':'WASD move   Shift sprint   C crouch   F flashlight\nLeft mouse fire   R reload   E interact   Esc menu',9)}
 // ---------------------------------------------------------------- loop
 let bright=.5;const _m=V();
 function step(dt){time+=dt;for(const t of tasks.filter(t=>t.t<=time)){const i=tasks.indexOf(t);if(i<0)continue;tasks.splice(i,1);t.f()}player(dt);door.update(dt);for(const g of ghouls){g.update(dt);g.mix.update(dt)}
   for(const q of lamps){if(!q.fl)continue;if((q.t-=dt)>0)continue;if(q.n<=0)q.n=(2+(Math.random()*4|0))*2;q.n--;q.l.intensity=q.n%2?q.e*rnd(0,.25):q.e;q.t=q.n>0?rnd(.03,.12):rnd(.6,4)}
   for(let i=puffs.length;i--;){const s=puffs[i],u=s.userData;u.t+=dt;s.position.addScaledVector(u.v,dt);u.v.y-=2*dt;s.scale.setScalar(.08+u.t*.5);s.material.opacity=1-u.t/.4;if(u.t>.4){s.removeFromParent();s.material.dispose();puffs.splice(i,1)}}
-  arms.mix.update(dt);arms.root.updateMatrixWorld(true);arms.muzzle.getWorldPosition(_m);sprite.position.copy(_m);vFlash.position.copy(_m);flash.position.copy(_m).applyMatrix4(cam.matrixWorld);
+  arms.mix.update(dt);if(P.locked&&!P.reloading)arms.slide.position.y=arms.slideRest-SLIDE_LOCK;arms.root.updateMatrixWorld(true);arms.muzzle.getWorldPosition(_m);sprite.position.copy(_m);vFlash.position.copy(_m);flash.position.copy(_m).applyMatrix4(cam.matrixWorld);
   let b=.12;const col=_a.set(.1,.11,.12);for(const q of lamps){const d=q.l.position.distanceTo(cam.position);if(d<q.l.distance){const k=q.l.intensity/6*(1-(d/q.l.distance)**2);b+=k;col.x+=q.l.color.r*k;col.y+=q.l.color.g*k;col.z+=q.l.color.b*k}}bright+=(b-bright)*Math.min(1,dt*18);const mx=Math.max(col.x,col.y,col.z);vKey.color.setRGB(col.x/mx,col.y/mx,col.z/mx);vKey.intensity=bright*.9;vHemi.intensity=.06+bright*.25;VS.environmentIntensity=.04+bright*.16}
 function draw(){R.clear();R.render(S,cam);R.clearDepth();R.render(VS,vcam);listener()}
 let state='menu',last=0,slow=0,fc=0,ft=0;

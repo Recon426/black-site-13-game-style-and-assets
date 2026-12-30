@@ -14,7 +14,7 @@ const MAG_SIZE := 7
 const BODY_DAMAGE := 34
 const HEAD_DAMAGE := 100
 const FIRE_DELAY := 0.22
-const RELOAD_TIME := 1.8
+const SLIDE_LOCK := 0.032
 const MAX_BULLET_HOLES := 30
 
 const LAYER_WORLD := 1
@@ -32,6 +32,15 @@ const STEPS: Array[AudioStream] = [
 	preload("res://assets/audio/player/footsteps/owlish_hard_footstep4.ogg"),
 ]
 const RELOAD_SOUND: AudioStream = preload("res://assets/audio/pistol/pistol_reload_layer.wav")
+const MAG_OUT: AudioStream = preload("res://assets/audio/pistol/reload_mag_out.wav")
+const MAG_IN: AudioStream = preload("res://assets/audio/pistol/reload_mag_in.wav")
+const SLIDE_SOUND: AudioStream = preload("res://assets/audio/pistol/reload_slide.wav")
+# Seconds into each reload clip at which its sounds play.
+const RELOAD_CUES := {
+	&"reload_tactical": [[1.08, MAG_OUT], [1.36, MAG_IN]],
+	&"reload_speed": [[0.3, MAG_OUT], [0.73, MAG_IN], [0.93, SLIDE_SOUND]],
+	&"reload_slide_stop": [[0.19, MAG_OUT], [0.79, MAG_IN], [1.12, SLIDE_SOUND]],
+}
 const CLICK_SOUND: AudioStream = preload("res://assets/audio/player/flashlight_click_1.wav")
 const HURT_SOUND: AudioStream = preload("res://assets/audio/player/voice/owlish_gasp1.ogg")
 const BULLET_HOLE: Texture2D = preload("res://assets/decals/bullet/bullet_hole.png")
@@ -49,6 +58,10 @@ var _step_distance := 0.0
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _muzzle_bone := -1
+var _slide_bone := -1
+var _slide_locked := false
+var _empty_reloads := 0
+var _reload_id := 0
 var _bullet_holes: Array[Node] = []
 
 @onready var _collision: CollisionShape3D = $Collision
@@ -189,6 +202,7 @@ func _fire() -> void:
 		return
 	_can_fire = false
 	ammo -= 1
+	_slide_locked = ammo == 0
 	_shot_audio.pitch_scale = randf_range(0.96, 1.04)
 	_play(_shot_audio, SHOTS[randi() % SHOTS.size()])
 	_head.rotation.x = minf(1.45, _head.rotation.x + 0.018)
@@ -247,16 +261,40 @@ func _reload() -> void:
 	if _reloading or ammo == MAG_SIZE or reserve <= 0:
 		return
 	_reloading = true
-	_play(_misc_audio, RELOAD_SOUND)
-	_play_clip(&"reload", 0.08)
-	await get_tree().create_timer(RELOAD_TIME).timeout
+	var clip := &"reload_tactical"
+	if ammo == 0:
+		# The two empty reloads take turns.
+		clip = &"reload_speed" if _empty_reloads % 2 == 0 else &"reload_slide_stop"
+		_empty_reloads += 1
+	_reload_id += 1
+	_play_clip(clip, 0.08)
+	for cue: Array in RELOAD_CUES[clip]:
+		_reload_cue(cue[0], cue[1], _reload_id)
+	await get_tree().create_timer(_anim.get_animation(clip).length).timeout
 	_reloading = false
 	if dead:
 		return
+	# The clip ends in the idle pose with the magazines swapped, so blending would show it.
+	_play_clip(&"idle", 0.0)
 	var needed := mini(MAG_SIZE - ammo, reserve)
 	ammo += needed
 	reserve -= needed
+	_slide_locked = false
 	_update_hud()
+
+
+func _reload_cue(seconds: float, sound: AudioStream, id: int) -> void:
+	await get_tree().create_timer(seconds).timeout
+	if id == _reload_id and not dead:
+		_play(_misc_audio, sound)
+
+
+func _hold_slide_open() -> void:
+	# After the last shot the slide stays back until a reload clip releases it.
+	if not _slide_locked or _reloading:
+		return
+	var rest := _skeleton.get_bone_rest(_slide_bone).origin
+	_skeleton.set_bone_pose_position(_slide_bone, rest + Vector3.DOWN * SLIDE_LOCK)
 
 
 func _setup_arms() -> void:
@@ -264,6 +302,8 @@ func _setup_arms() -> void:
 	_anim = _weapon.find_children("*", "AnimationPlayer", true, false)[0]
 	_skeleton = _weapon.find_children("*", "Skeleton3D", true, false)[0]
 	_muzzle_bone = _skeleton.find_bone("muzzle")
+	_slide_bone = _skeleton.find_bone("slide")
+	_anim.mixer_applied.connect(_hold_slide_open)
 	for clip: StringName in [&"idle", &"walk", &"sprint"]:
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_play_clip(&"draw", 0.0)
@@ -272,8 +312,8 @@ func _setup_arms() -> void:
 func _update_arms() -> void:
 	var tip := _skeleton.get_bone_global_pose(_muzzle_bone).origin
 	_muzzle.global_position = _skeleton.global_transform * tip
-	var action := [&"draw", &"fire", &"reload"].has(StringName(_anim.current_animation))
-	if action and _anim.is_playing():
+	var playing := StringName(_anim.current_animation)
+	if _anim.is_playing() and (playing in [&"draw", &"fire"] or RELOAD_CUES.has(playing)):
 		return
 	var speed := Vector2(velocity.x, velocity.z).length()
 	var clip := &"idle"

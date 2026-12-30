@@ -57,6 +57,16 @@ func run() -> void:
 		await wait(2.0); P.health = mini(P.health, 60)
 		print("to trolley ", await go(0, -14) and await go(-0.6, -15)); look(Vector3(-1.65, 0.93, -15)); await wait(0.3); print("prompt ", prompt()); await tap("interact"); print("hp ", P.health)
 		print("to lab ", await go(0, -21) and await go(-4, -25.7, 20)); look(Vector3(-5.3, 0.9, -25.7)); await wait(0.3); print("prompt ", prompt()); await tap("interact"); print("reserve ", P.reserve)
+	elif only == "reload":
+		for n in ["Ghoul", "Ghoul2"]: W.get_node(n).queue_free()
+		P.reserve = 40; await wait(0.6)
+		for shots in [3, 7, 7, 1]:
+			for i in shots: P._fire(); await wait(0.3)
+			await wait(0.4); var sk: Skeleton3D = P._skeleton; var b := sk.find_bone("slide")
+			var held := sk.get_bone_pose_position(b).y - sk.get_bone_rest(b).origin.y
+			var before := [P.ammo, P.reserve]; await tap("reload"); await wait(0.1); var c: String = P._anim.current_animation; var t := 0
+			while P._reloading and t < 400: t += 1; await physics_frame
+			await wait(0.2); print("fired ", shots, " had ", before, " slide ", snappedf(held, 0.001), " clip ", c, " took ", snappedf(t / 60.0 + 0.1, 0.01), " now ", P.ammo, "/", P.reserve, " slide ", snappedf(sk.get_bone_pose_position(b).y - sk.get_bone_rest(b).origin.y, 0.001), " anim ", P._anim.current_animation)
 	elif only == "door":
 		await go(0, -5); P._fire(); print("ammo ", P.ammo)
 		var t := 0; var op := 0.0
@@ -87,7 +97,16 @@ func run() -> void:
 			else:
 				g.take_hit(999); P.position = Vector3(0, 0, -20.6); P.rotation.y = 0.25; h.rotation.x = -0.08
 				if k == "3": P.position = Vector3(0.8, 0, -14.6); P.rotation.y = 1.4; h.rotation.x = -0.35
-				P.ammo = 3; await tap("reload"); await wait(0.9); await shot("a" + k)
+				if k.contains(":"):
+					var q := k.split(":"); P.position = Vector3(0, 0, -20.6); P.ammo = 3 if q[0] == "0" else 0; P._slide_locked = P.ammo == 0; P._empty_reloads = int(q[0]) - 1; await wait(0.7)
+					if q[1] == "-1": await shot("r" + q[0] + "_empty")
+					else:
+						P._reload()
+						for e in 100:
+							if P._anim.current_animation_position >= float(q[1]): break
+							await process_frame
+						await shot("r" + q[0] + "_" + q[1])
+				else: P.ammo = 3; await tap("reload"); await wait(0.9); await shot("a" + k)
 	quit()
 func shot(n: String) -> void:
 	await process_frame

@@ -28,7 +28,7 @@ root=nb('root',(0,0,0),(0,.1,0),None)
 for s in'LR':E['clavicle.'+s].parent=E['root']
 # weapon bones are created in weapon space at the origin: barrel along +Y, up +Z
 nb('weapon',(0,0,0),(0,.05,0),'hand.R');nb('torch',(0,0,0),(0,.05,0),'hand.L')
-nb('slide',(0,.139,.137),(0,.189,.137),'weapon');nb('magazine',(0,-.055,.004),(0,-.005,.004),'weapon');nb('trigger',(0,.022,.113),(0,.042,.113),'weapon');nb('hammer',(0,-.054,.125),(0,-.034,.125),'weapon');nb('muzzle',(0,.158,.137),(0,.2,.137),'weapon');nb('beam',(0,.125,0),(0,.17,0),'torch')
+nb('slide',(0,.139,.137),(0,.189,.137),'weapon');nb('magazine',(0,-.055,.004),(0,-.005,.004),'weapon');nb('magazine2',(0,-.055,.004),(0,-.005,.004),'weapon');nb('trigger',(0,.022,.113),(0,.042,.113),'weapon');nb('hammer',(0,-.054,.125),(0,-.034,.125),'weapon');nb('muzzle',(0,.158,.137),(0,.2,.137),'weapon');nb('beam',(0,.125,0),(0,.17,0),'torch')
 bpy.ops.object.mode_set(mode='OBJECT')
 R={b.name:b.matrix_local.copy() for b in A.data.bones};H={b.name:b.head_local.copy() for b in A.data.bones};PAR={b.name:(b.parent.name if b.parent else None) for b in A.data.bones};ORD=[]
 def walk(b):
@@ -49,10 +49,10 @@ def hold(s):
 HOLD={s:hold(s) for s in'LR'}      # rest space -> weapon/torch space
 CURL={'R':dict(index=(20,40,30),middle=(30,100,48),ring=(32,102,48),pinky=(34,102,48),thumb=(8,18,22)),'L':dict(index=(52,62,40),middle=(56,66,42),ring=(60,68,42),pinky=(64,68,42),thumb=(10,25,25))}
 SPREAD={'R':0}
-def solve(w,t,extra=None,slide=0,mag=None,trig=0,sh=V((0,0,0))):
+def solve(w,t,extra=None,slide=0,mag=None,trig=0,sh=V((0,0,0)),hand=None,mag2=None):
     """w,t: weapon and torch matrices in camera space. Returns pose matrices."""
     P={'root':R['root'].copy()};X={}   # X: delta from rest, armature space
-    for s,item in(('R',w),('L',t)):
+    for s,item in(('R',w),('L',hand or t)):
         G=item@HOLD[s];sg=1 if s=='R' else -1;X['hand.'+s]=G
         wrist=G@H['hand.'+s];shp=V((.2*sg,-.06,-.27))+sh;l1=(H['forearm.'+s]-H['upper_arm.'+s]).length;l2=(H['hand.'+s]-H['forearm.'+s]).length
         d=wrist-shp
@@ -78,7 +78,7 @@ def solve(w,t,extra=None,slide=0,mag=None,trig=0,sh=V((0,0,0))):
                 else:ax=fd.cross(Pn)
                 piv=cur@H[b];cur=Matrix.Translation(piv)@Matrix.Rotation(D(ang),4,ax.normalized())@Matrix.Translation(-piv)@cur;X[b]=cur
     X['weapon']=w;X['torch']=t;X['beam']=t;X['muzzle']=w;X['hammer']=w
-    X['slide']=w@Matrix.Translation((0,-slide,0));X['magazine']=w@(mag or Matrix());p=H['trigger'];X['trigger']=w@Matrix.Translation(p)@Matrix.Rotation(D(trig),4,'X')@Matrix.Translation(-p)
+    X['slide']=w@Matrix.Translation((0,-slide,0));X['magazine']=mag or w;X['magazine2']=mag2 or w@Matrix.Translation((0,-.3,-1.5));p=H['trigger'];X['trigger']=w@Matrix.Translation(p)@Matrix.Rotation(D(trig),4,'X')@Matrix.Translation(-p)
     X['root']=Matrix();return X
 def fit_index():
     best=None;tb=A.data.bones['f_index.03.R'];tgt=V((-.006,.028,.106));I=Matrix();T0=tf0=Matrix.Translation((-.25,0,0))
@@ -124,13 +124,71 @@ def draw(f,n=16):
 def fire(f,n=10):
     k=[0,1,.8,.55,.36,.22,.12,.06,.02,0,0][f];sl=[0,.036,.034,.012,0,0,0,0,0,0,0][f];tr=[8,14,12,8,4,0,0,0,0,0,0][f]
     return dict(w=tf(WP+V((.002,-.032,.014))*k,WR+V((8.5,-1.5,.8))*k),t=tf(TP+V((0,-.006,.003))*k,TR+V((1.2,0,0))*k),slide=sl,trig=-tr,extra={('R','index'):tr*.35})
-def reload(f,n=54):
-    wp=lerpkeys([(0,z),(9,(-.05,.01,.1)),(32,(-.05,.01,.1)),(36,(-.05,.01,.122)),(41,(-.045,.01,.1)),(54,z)],f);wr=lerpkeys([(0,z),(9,(20,26,14)),(32,(20,26,14)),(36,(24,26,14)),(41,(20,24,13)),(54,z)],f)
-    w=tf(WP+wp,WR+wr);mz=lerpkeys([(0,z),(7,z),(15,(0,-.07,-.36)),(17,(0,-.07,-.36)),(29,(0,-.012,-.062)),(33,(0,-.003,-.014)),(35,z),(54,z)],f)
-    # the left hand keeps the torch and seats the fresh magazine from below
-    at=w@(V((0,-.052,-.002))+mz)+V((-.018,-.012,-.062));u=lerpkeys([(0,z),(6,z),(17,(1,0,0)),(37,(1,0,0)),(52,z)],f).x
-    tr=lerpkeys([(0,TR),(17,(-6,0,12)),(37,(-6,0,12)),(54,TR)],f)
-    return dict(w=w,t=tf(TP.lerp(at,u),tr),mag=Matrix.Translation(mz))
+# ---- reloads, timed from reference footage. Times are in seconds.
+def curve(ks,t):
+    """Smooth curve through (time, value) keys that never overshoots them."""
+    ks=[(a,V(v)) for a,v in ks]
+    if t<=ks[0][0]:return ks[0][1].copy()
+    if t>=ks[-1][0]:return ks[-1][1].copy()
+    k=next(i for i in range(len(ks)-1) if t<=ks[i+1][0]);h=[b[0]-a[0] for a,b in zip(ks,ks[1:])];o=[]
+    for c in range(3):
+        d=[(b[1][c]-a[1][c])/q for a,b,q in zip(ks,ks[1:],h)]
+        def m(i):
+            if i==0 or i==len(ks)-1 or d[i-1]*d[i]<=0:return 0
+            a=2*h[i]+h[i-1];b=h[i]+2*h[i-1];return (a+b)/(a/d[i-1]+b/d[i])
+        u=(t-ks[k][0])/h[k];o.append((2*u**3-3*u*u+1)*ks[k][1][c]+(u**3-2*u*u+u)*h[k]*m(k)+(3*u*u-2*u**3)*ks[k+1][1][c]+(u**3-u*u)*h[k]*m(k+1))
+    return V(o)
+def one(ks,t):return curve([(a,(v,0,0)) for a,v in ks],t).x
+def mix(a,b,u):
+    if u<=0:return a
+    if u>=1:return b
+    la,qa,_=a.decompose();lb,qb,_=b.decompose();return Matrix.Translation(la.lerp(lb,u))@qa.slerp(qb,u).to_matrix().to_4x4()
+AX=V((0,.3,1)).normalized();MB=V((0,-.06,0))          # magazine direction and bottom, in pistol space
+def tr3(v):return Matrix.Translation(V((v[0],AX.y*v[2]+v[1],AX.z*v[2])))   # sideways, forward, along the magazine
+def grab(m,up,tilt=30):
+    """Left hand wrapped round a magazine, `up` metres above its base. Wraps it as it wraps the torch."""
+    return m@Matrix.Translation(MB+AX*up)@Matrix.Rotation(D(tilt),4,AX)@Matrix.Rotation(D(73),4,'X')@Matrix.Translation(-CFG['L']['grip'])
+LOW=V((-.03,-.10,-.36));LOWR=V((-25,0,8))             # where the torch goes while the hand is busy
+OPEN={'index':-34,'middle':-38,'ring':-38,'pinky':-36,'thumb':-6}
+def rl(t,gun,rot,torch,use,hold,old,new,slide=None,thumb=None,open_=None):
+    w=tf(WP+curve(gun,t),WR+curve(rot,t));k=one(torch,t);tm=tf(TP+LOW*k,TR+LOWR*k)
+    h=w@tr3(curve(hold,t));up=one([(use[0],.045),(use[1],.045),(use[1]+.12,-.012)],t);hand=mix(tm,grab(h,up),one(use[2],t))
+    ex={('L',g):OPEN[g]*(one(open_,t) if open_ else 0) for g in OPEN}
+    if thumb:ex[('R','thumb')]=one(thumb,t)
+    return dict(w=w,t=tm,hand=hand,mag=old(t,w,h),mag2=new(t,w,h),slide=one(slide,t) if slide else 0,extra=ex)
+FAR=V((-.10,-.10,-.42))
+# 1: magazine still has rounds. New one comes up first, old one is kept in the same hand and put away.
+def reload_tactical(f):
+    t=f/30;S1=.016
+    gun=[(0,z),(.28,(.0,-.02,.05)),(.75,(-.035,-.01,.105)),(1.0,(-.04,-.005,.115)),(1.25,(-.03,0,.112)),(1.42,(-.035,.0,.128)),(1.62,(-.05,0,.12)),(1.85,(-.045,-.005,.105)),(2.65,(-.03,-.01,.09)),(2.95,z)]
+    rot=[(0,z),(.28,(10,8,12)),(.75,(20,24,20)),(1.0,(24,30,22)),(1.25,(23,30,20)),(1.42,(25,32,20)),(1.62,(33,38,17)),(1.85,(24,30,19)),(2.65,(17,20,17)),(2.95,z)]
+    # hand, in pistol space: up beside the grip, down to the base, out, back in, show the old one, away
+    hold=[(.55,FAR),(.72,(-.10,.03,-.20)),(.87,(-.085,.03,-.075)),(.98,(-.034,.012,-.03)),(1.06,(-S1,0,-.012)),(1.12,(-S1,0,-.02)),(1.22,(-.02,-.01,-.17)),(1.29,(-.02,-.02,-.23)),(1.38,(-S1,-.008,-.10)),(1.46,(-S1,0,0)),(1.51,(-S1,0,0)),(1.62,(-.075,.02,.035)),(1.72,(-.09,.02,.01)),(1.86,(-.11,-.02,-.16)),(2.02,FAR)]
+    def swap(t):return one([(1.24,-1),(1.34,1)],t)      # the two magazines trade places while out of sight
+    def new(t,w,h):
+        if t<.45:return None
+        if t>=1.46:return w
+        return h@Matrix.Translation((S1*swap(t),0,0))
+    def old(t,w,h):
+        if t<1.10:return w
+        return h@Matrix.Translation((-S1*swap(t),0,0))
+    return rl(t,gun,rot,[(0,0),(.05,0),(.36,1),(2.3,1),(2.78,0)],(1.38,1.40,[(.36,0),(.5,1),(2.08,1),(2.25,0)]),hold,old,new,open_=[(1.0,.0),(1.06,.45),(1.11,.1),(2.1,.1),(2.2,0)])
+def drop(t,t0,w):
+    d=max(0,t-t0);return w@tr3((0,0,-min(1.6,6.5*d*d+.25*d)))
+# 2 and 3: magazine is empty, slide locked back. The old magazine drops free.
+def reload_empty(f,T):
+    t=f/30;gun,rot,hold,td,ti,ts,tg=T['gun'],T['rot'],T['hold'],T['drop'],T['in'],T['slide'],T['grip']
+    def new(t,w,h):return None if t<ti-.42 else w if t>=ti else h
+    return rl(t,gun,rot,[(0,0),(.02,0),(.24,1),(tg-.36,1),(tg,0)],(ti-.09,ti-.08,[(.2,0),(.3,1),(ti+.2,1),(ti+.36,0)]),hold,lambda t,w,h:drop(t,td,w),new,slide=[(0,LOCK),(ts,LOCK),(ts+.05,0)],thumb=[(ts-.14,0),(ts-.03,16),(ts+.03,16),(ts+.16,0)],open_=[(ti-.02,0),(ti+.06,1),(ti+.2,.8),(ti+.34,0)])
+LOCK=.032
+SPEED=dict(gun=[(0,z),(.2,(.0,-.02,.05)),(.45,(-.01,-.01,.095)),(.70,(-.03,0,.118)),(.80,(-.035,0,.13)),(.92,(-.03,-.005,.085)),(1.12,z),(1.4,z)],
+ rot=[(0,z),(.2,(9,12,12)),(.45,(18,20,20)),(.70,(24,32,22)),(.80,(25,30,20)),(.92,(16,14,12)),(1.12,z),(1.4,z)],
+ hold=[(.42,FAR),(.58,(-.09,.02,-.24)),(.70,(-.03,-.005,-.125)),(.76,(-.004,0,-.07)),(.83,z),(.90,(-.03,.012,.0)),(1.02,(-.075,.0,-.09)),(1.18,FAR)],drop=.33,slide=.95,grip=1.4)
+SPEED['in']=.83
+SLIDE=dict(gun=[(0,z),(.17,(.0,-.02,.05)),(.40,(-.005,-.01,.10)),(.70,(-.03,0,.125)),(.82,(-.035,0,.135)),(1.0,(-.055,-.005,.12)),(1.14,(-.045,-.01,.10)),(1.35,z),(1.7,z)],
+ rot=[(0,z),(.17,(9,14,12)),(.40,(20,26,22)),(.70,(27,38,25)),(.82,(28,38,24)),(1.0,(34,36,20)),(1.14,(25,22,15)),(1.35,z),(1.7,z)],
+ hold=[(.44,FAR),(.60,(-.09,.02,-.25)),(.73,(-.035,-.005,-.13)),(.80,(-.004,0,-.075)),(.89,z),(.97,(-.035,.015,.0)),(1.10,(-.075,.01,-.06)),(1.28,FAR)],drop=.22,slide=1.14,grip=1.7)
+SLIDE['in']=.89
 fit_index()
 # ---- meshes
 def rigid(o,fn):
@@ -143,6 +201,9 @@ rz=Matrix.Rotation(D(90),4,'Z');GR={'Pistol_Slide':'slide','Pistol_Slide4':'slid
 for o in set(bpy.data.objects)-old:
     if o.type!='MESH' or o.name=='Pistol_Magazine':continue
     m=o.matrix_world.copy();o.parent=None;o.data=o.data.copy();o.data.transform(rz@m);o.matrix_world=Matrix();g=GR.get(o.name,'weapon');rigid(o,lambda *_:g);parts.append(o);print('PART',o.name,g)
+    if g=='magazine':
+        o2=o.copy();o2.data=o.data.copy();bpy.context.scene.collection.objects.link(o2);rigid2=o2.vertex_groups[0];rigid2.name='magazine2';parts.append(o2)
+        c=np.array([v.co for v in o.data.vertices]);print('MAG',[(round(a,3),c[abs(c[:,2]-a)<.012][:,1].min().round(3),c[abs(c[:,2]-a)<.012][:,1].max().round(3)) for a in(c[:,2].min(),.03,.06,.09,c[:,2].max()) if (abs(c[:,2]-a)<.012).any()])
 bpy.ops.object.select_all(action='DESELECT')
 for o in parts:o.select_set(True)
 bpy.context.view_layer.objects.active=next(o for o in parts if o.name=='Pistol_Frame');bpy.ops.object.join();G=bpy.context.object;G.name=G.data.name='Pistol'
@@ -192,6 +253,6 @@ if VAR=='gloved':
     bm=bmesh.new();bm.from_mesh(M.data);bmesh.ops.delete(bm,geom=[v for v in bm.verts if t_along(v.co)<.7],context='VERTS');bm.to_mesh(M.data);bm.free()
 else:M.data.materials.append(mat('Skin',S+'skin.png',.6))
 bpy.context.scene.render.fps=30
-clip('idle',90,idle);clip('walk',30,walkc);clip('sprint',20,sprint);clip('draw',16,draw);clip('fire',10,fire);clip('reload',54,reload)
+clip('idle',90,idle);clip('walk',30,walkc);clip('sprint',20,sprint);clip('draw',16,draw);clip('fire',10,fire);clip('reload_tactical',88,reload_tactical);clip('reload_speed',42,lambda f:reload_empty(f,SPEED));clip('reload_slide_stop',51,lambda f:reload_empty(f,SLIDE))
 A.animation_data.action=bpy.data.actions['idle'];bpy.context.scene.frame_set(0)
-o=AS+f'player/arms/fps_arms_{VAR}.glb';bpy.ops.export_scene.gltf(filepath=o,export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',export_apply=False,export_image_format='JPEG',export_optimize_animation_size=True);print('SAVED',o,os.path.getsize(o)//1000,'KB')
+o=os.environ.get('OUT') or AS+f'player/arms/fps_arms_{VAR}.glb';bpy.ops.export_scene.gltf(filepath=o,export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',export_apply=False,export_image_format='JPEG',export_optimize_animation_size=True);print('SAVED',o,os.path.getsize(o)//1000,'KB')

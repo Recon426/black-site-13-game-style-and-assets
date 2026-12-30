@@ -29,7 +29,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | `animations` | Quaternius, https://quaternius.com (Universal Animation Library 1 and 2, free tier) |
 | `vfx/particles`, `ui`, `audio/ui` | Kenney, https://kenney.nl (copies from opengameart.org) |
 | `audio/pistol/m1911_shot_*` | The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (cut into single shots) |
-| `audio/pistol/pistol_reload_layer.wav` | zer0_sol, https://opengameart.org/content/handgun-reload-sound-effect |
+| `audio/pistol/pistol_reload_layer.wav`, and `reload_mag_out`, `reload_mag_in`, `reload_slide` cut from it | zer0_sol, https://opengameart.org/content/handgun-reload-sound-effect |
 | `audio/ghoul/creature`, `audio/ambience/loops` | rubberduck, https://opengameart.org/content/80-cc0-creature-sfx and https://opengameart.org/content/30-cc0-sfx-loops |
 | `audio/ghoul/zombie` | artisticdude, https://opengameart.org/content/zombies-sound-pack |
 | `audio/ghoul/female_scream.ogg` | https://opengameart.org/content/female-scream-1 |
@@ -66,7 +66,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 - Kits such as `modular_airduct_*`, `modular_electric_cables` and `modular_industrial_pipes_01` hold many pieces in one file: split them into scenes.
 - `decals/splatter_white` is white on transparent: tint it with the Decal node's modulate colour.
 - `animatable_pistol` has separate slide, hammer, trigger and magazine parts. The animated copy is inside `fps_arms_gloved`. Its spare magazine sits beside it as its own object.
-- `fps_arms_gloved` / `fps_arms_bare` hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire` and `reload` clips. `fps_arms` is the unedited original.
+- `fps_arms_gloved` / `fps_arms_bare` hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire`, `reload_tactical`, `reload_speed` and `reload_slide_stop` clips. `fps_arms` is the unedited original.
 - `facility_kit` walls carry a small "A" logo in `T_Decals.png`: edit that one image to put your own logo everywhere.
 - `rollershutter_door` contains two shutters, one with graffiti: hide that one.
 - `keycard` is a very simple placeholder.
