@@ -255,7 +255,7 @@ def clean(o):
         if not vs: break
         vs |= {e.other_vert(v) for v in list(vs) for e in v.link_edges}; print('  relaxing', len(vs), 'points'); bmesh.ops.smooth_vert(bm, verts=list(vs), factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.to_mesh(o.data); bm.free()
-SKIN = texmat('Skin', 'hand_skin.jpg', 'hand_skin_n.jpg', 'hand_skin_orm.jpg'); CLOTH = texmat('Sleeve', 'sleeve.jpg', 'sleeve_n.jpg')
+SKIN = texmat('Skin', 'hand_skin.jpg', 'hand_skin_n.jpg', 'hand_skin_orm.jpg'); CLOTH = texmat('Sleeve', 'sleeve.jpg', 'sleeve_n.jpg', 'sleeve_orm.jpg')
 for s in 'RL':
     me = bpy.data.meshes.new('Hand_' + s); me.from_pydata(ap(K4(s), HP).tolist(), [], (HT[:, ::-1] if s == 'R' else HT).tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv', (HUV[:, ::-1] if s == 'R' else HUV).reshape(-1)); me.materials.append(SKIN); o = bpy.data.objects.new('Hand_' + s, me); COL.objects.link(o)
     for i, n in enumerate(NAMES):
@@ -291,4 +291,5 @@ bpy.context.view_layer.objects.active = next(o for o in parts if o.name.startswi
 for o in list(bpy.data.objects):
     if o is not A and o.parent is not A: bpy.data.objects.remove(o)
 A.animation_data.action = bpy.data.actions['idle']; bpy.context.scene.frame_set(0)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS', export_image_format='JPEG', export_jpeg_quality=92, export_optimize_animation_size=True, export_tangents=False); print('SAVED', OUT, os.path.getsize(OUT) // 1000, 'KB')
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS', export_image_format='JPEG', export_jpeg_quality=92, export_optimize_animation_size=True, export_tangents=False)
+import build_pbr; build_pbr.connect_occlusion(OUT); print('SAVED', OUT, os.path.getsize(OUT) // 1000, 'KB')

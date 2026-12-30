@@ -36,6 +36,8 @@ To make a Windows build, use Project > Export > Windows. Godot offers to downloa
 - `python3 tools/build_scenes.py` rewrites **every** file in `scenes`, including changes made by hand. Needs `numpy`.
 - `python3 tools/build_hands.py` rebuilds the realistic hands the game uses. Its animations are in `tools/hand_clips.py`. Needs `bpy`, `numpy` and `scikit-image`. Put `FIT=1` in front to work out the grips again (needs `scipy`, about 2 minutes): `tools/fit_grips.py` holds the rules of a proper two-handed grip and saves the result in `tools/hands_source/grips.npz`.
 - `python3 tools/build_pistol.py` rebuilds the duty pistol, light, magazine and cartridge in `assets/player/pistol/duty_pistol`. Shapes are in `tools/pistol_shapes.py`, colours and wear in `tools/pistol_paint.py`. Needs `bpy`, `numpy`, `scipy`, `pillow`, `scikit-image` and `fast-simplification`.
+- `python3 tools/build_pbr.py` gives every model and decal the game uses a full PBR set (colour, normal, occlusion, roughness, metalness). Run it after putting a new model in the game; finished ones are skipped. Needs `bpy`, `numpy`, `scipy` and `pillow`.
+- `godot --script tools/capture_reflections.gd` retakes the picture of the corridor that metal and wet surfaces reflect. Run it after changing lamps or walls. Needs a screen.
 - `python3 tools/check_glb.py <file.glb>` lists broken triangles in a model.
 - `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the earlier arms (hand-held flashlight), which are kept but not used. Needs `bpy`.
 - `godot --headless --fixed-fps 60 --script tools/playtest.gd -- fight` plays the level. Also try `door`, `fuzz` and `reload`.

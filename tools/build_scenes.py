@@ -14,7 +14,7 @@ def T(p,R=None,s=1):
 class Scene:
     def __init__(s):s.ext={};s.sub=[];s.n=[];s.names=set()
     def e(s,path,typ=None):
-        typ=typ or {'glb':'PackedScene','gltf':'PackedScene','tscn':'PackedScene','gd':'Script','png':'Texture2D','jpg':'Texture2D','ogg':'AudioStream','wav':'AudioStream','tres':'Material'}[path.split('.')[-1]]
+        typ=typ or {'glb':'PackedScene','gltf':'PackedScene','tscn':'PackedScene','gd':'Script','png':'Texture2D','jpg':'Texture2D','exr':'Texture2D','ogg':'AudioStream','wav':'AudioStream','tres':'Material'}[path.split('.')[-1]]
         assert os.path.exists(P+path) or path.endswith('.tscn'),path
         s.ext.setdefault(path,(typ,str(len(s.ext)+1)));return f'ExtResource("{s.ext[path][1]}")'
     def r(s,typ,**k):
@@ -62,7 +62,9 @@ for n,m,k,a,b in(('ammo_pickup','pickups/ammo_box/ammo_box.gltf',0,14,(.16,.22,.
     s=Scene();s.node(n.title().replace('_',''),'StaticBody3D',script=s.e('scripts/pickup.gd'),kind=k,amount=a);s.node('Model',None,inst=s.e(A+m));s.node('Collision','CollisionShape3D',transform=T((0,b[1]/2,0)),shape=s.r('BoxShape3D',size=V(*b)));s.write(f'scenes/{n}.tscn')
 # ---------------- corridor
 s=Scene()
-env=s.r('Environment',background_mode=1,background_color=C(.004,.005,.006),ambient_light_source=2,ambient_light_color=C(.42,.5,.56),ambient_light_energy=.12,tonemap_mode=3,ssao_enabled='true',ssao_radius=.8,ssao_intensity=2.0,glow_enabled='true',glow_intensity=.5,volumetric_fog_enabled='true',volumetric_fog_density=.018,volumetric_fog_albedo=C(.75,.8,.82),volumetric_fog_length=36.0)
+# metal and wet surfaces reflect a picture of the corridor, made by tools/capture_reflections.gd; the background itself stays black
+sky=s.r('Sky',sky_material=s.r('PanoramaSkyMaterial',panorama=s.e(A+'environment/reflections/corridor.exr')),radiance_size=2)
+env=s.r('Environment',sky=sky,reflected_light_source=2,background_mode=1,background_color=C(.004,.005,.006),ambient_light_source=2,ambient_light_color=C(.42,.5,.56),ambient_light_energy=.12,tonemap_mode=3,ssao_enabled='true',ssao_radius=.8,ssao_intensity=2.0,glow_enabled='true',glow_intensity=.5,volumetric_fog_enabled='true',volumetric_fog_density=.018,volumetric_fog_albedo=C(.75,.8,.82),volumetric_fog_length=36.0)
 s.node('TestCorridor','Node3D',script=s.e('scripts/test_corridor.gd'));s.node('Environment','WorldEnvironment',environment=env)
 nm=s.r('NavigationMesh',geometry_parsed_geometry_type=1,cell_size=.1,cell_height=.1,agent_height=1.8,agent_radius=.3,agent_max_climb=.2)
 s.node('Level','NavigationRegion3D',navigation_mesh=nm)
@@ -115,12 +117,12 @@ lamp(0,-3,0,1.3,0,1);lamp(0,-9,0,1.0,1,1);lamp(0,-15,0,.8,1,1);lamp(0,-19,0,0);l
 s.node('Emergency','OmniLight3D','Lights',transform=T((0,2.9,-31.2)),light_color=C(1,.12,.06),light_energy=1.6,omni_range=8.0)
 # decals
 s.node('Decals','Node3D')
-def decal(name,tex,p,n,size,rot=0,nrm=None,mod=None):
+def decal(name,tex,p,n,size,rot=0,mod=None):
     n=np.array(n,float)
     if abs(n[1])>.9:B=ry(rot)
     else:z=np.array([0,-1.,0]);x=np.cross(n,z);B=np.stack([x,n,z],1)
     k=dict(transform=T(p,B),size=V(*size),texture_albedo=s.e(A+tex))
-    if nrm:k['texture_normal']=s.e(A+nrm)
+    b=tex[:-4].removesuffix('_albedo');k['texture_normal']=s.e(A+b+'_normal.png');k['texture_orm']=s.e(A+b+'_orm.png')      # made by build_pbr.py
     if mod:k['modulate']=mod
     s.node(name,'Decal','Decals',**k)
 BL=C(.2,.008,.006);DK=C(.1,.006,.005)
@@ -129,8 +131,8 @@ decal('BloodFloor',S+'brush010.png',(.3,0,-7.6),(0,1,0),(1.5,.3,1.5),30,mod=BL);
 decal('BloodFloor',S+'brush035.png',(.2,0,-16.5),(0,1,0),(1.8,.3,1.8),10,mod=BL);decal('BloodFloor',S+'brush010.png',(-1,0,-26.5),(0,1,0),(2.6,.3,2.6),200,mod=DK)
 decal('BloodWall',S+'brush022.png',(-2,1.3,-7.5),(1,0,0),(1.4,.3,1.4),mod=BL);decal('BloodWall',S+'brush035.png',(2,1.2,-17),(-1,0,0),(1.5,.3,1.5),mod=DK)
 for l,p,n in(('leaking004',(-2,2.2,-5),(1,0,0)),('leaking007',(2,2.3,-10),(-1,0,0)),('leaking004',(2,2.3,-16),(-1,0,0)),('leaking007',(-1.5,2.4,-32),(0,0,1)),('leaking004',(-6,2.3,-28),(1,0,0))):
-    d=f'decals/leaks/{l}/{l}_';decal('Leak',d+'albedo.png',p,n,(1.6,.3,2.2),nrm=d+'normal.png')
-decal('Sign','decals/signs/sign001/sign001_albedo.png',(1.25,1.75,-11.9),(0,0,1),(.45,.2,.45),nrm='decals/signs/sign001/sign001_normal.png')
+    d=f'decals/leaks/{l}/{l}_';decal('Leak',d+'albedo.png',p,n,(1.6,.3,2.2))
+decal('Sign','decals/signs/sign001/sign001_albedo.png',(1.25,1.75,-11.9),(0,0,1),(.45,.2,.45))
 # interactive
 s.node('Door',None,inst=s.e('scenes/door.tscn'),transform=T((-.49,0,-12)))
 s.node('AmmoPickup',None,inst=s.e('scenes/ammo_pickup.tscn'),transform=T((-5.3,.79,-25.7),ry(20)));s.node('AmmoPickup',None,inst=s.e('scenes/ammo_pickup.tscn'),transform=T((1.4,.72,-7),ry(70)))

@@ -13,7 +13,7 @@ let sens=.0022,vol=.9;
 // ---------------------------------------------------------------- renderer
 let R;try{R=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser has no WebGL, so the game cannot run here. Try Chrome, Edge or Firefox on a computer.';throw e}
 R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.autoClear=false;$('game').append(R.domElement);
-const S=new T.Scene();S.background=new T.Color(.004,.005,.006);S.fog=new T.FogExp2(0x0a0d0e,.03);S.add(new T.AmbientLight(new T.Color(.42,.5,.56),.35));
+const S=new T.Scene();S.background=new T.Color(.004,.005,.006);S.fog=new T.FogExp2(0x0a0d0e,.03);S.add(new T.AmbientLight(new T.Color(.42,.5,.56),.2));
 const cam=new T.PerspectiveCamera(75,1,.05,80);cam.rotation.order='YXZ';S.add(cam);
 const VS=new T.Scene(),vcam=new T.PerspectiveCamera(75,1,.02,5);const pm=new T.PMREMGenerator(R);VS.environment=pm.fromScene(new RoomEnvironment()).texture;
 const vHemi=new T.HemisphereLight(0xcfe0e6,0x2a2420,1),vKey=new T.DirectionalLight(0xffffff,1);vKey.position.set(.2,1,.3);const vFlash=new T.PointLight(0xffbf66,0,3,1);VS.add(vHemi,vKey,vFlash);
@@ -122,7 +122,7 @@ class Ghoul{constructor(o,g){this.obj=o;this.home=o.position.clone();this.homeYa
 const puffs=[];let puffMat;function puff(p){for(let i=0;i<3;i++){const s=new T.Sprite(puffMat.clone());s.position.copy(p);s.scale.setScalar(.08);s.userData={t:0,v:V(rnd(-.6,.6),rnd(0,.7),rnd(-.6,.6))};S.add(s);puffs.push(s)}}
 // ---------------------------------------------------------------- build
 async function build(){const names=Object.keys(D.map);let n=0;const GL=new GLTFLoader(),TL=new T.TextureLoader();
-  for(const f of names){const k=D.map[f];if(k.endsWith('.glb')){lib[f]=await GL.parseAsync(bytes(k).buffer,'')}else{const u=URL.createObjectURL(new Blob([bytes(k)],{type:'image/webp'}));const t=texs[f]=await TL.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;URL.revokeObjectURL(u)}$('load').textContent='Loading '+Math.round(++n/names.length*100)+'%'}
+  for(const f of names){const k=D.map[f];if(k.endsWith('.glb')){lib[f]=await GL.parseAsync(bytes(k).buffer,'')}else{const u=URL.createObjectURL(new Blob([bytes(k)],{type:'image/webp'}));const t=texs[f]=await TL.loadAsync(u);t.colorSpace=/_(normal|orm)\.png$/.test(f)?T.NoColorSpace:T.SRGBColorSpace;t.anisotropy=4;URL.revokeObjectURL(u)}$('load').textContent='Loading '+Math.round(++n/names.length*100)+'%'}
   const M=t=>new T.Matrix4().set(t[0],t[1],t[2],t[9],t[3],t[4],t[5],t[10],t[6],t[7],t[8],t[11],0,0,0,1);
   const add=(f,o,c)=>{const g=lib[f],m=c?clone(g.scene):g.scene.clone();o.add(m);m.traverse(x=>{if(x.isMesh){x.castShadow=!/corridor_kit\/(floor|ceiling|lamp)/.test(f);x.receiveShadow=true;if(x.isSkinnedMesh)x.frustumCulled=false;for(const t of['map','normalMap'])if(x.material[t])x.material[t].anisotropy=4}});return{scene:m,animations:g.animations}};
   const box=(k,w)=>new Box(k.transform?w.clone().multiply(M(k.transform)):w,k.shape.size);
@@ -132,13 +132,14 @@ async function build(){const names=Object.keys(D.map);let n=0;const GL=new GLTFL
     else if(n.script==='scripts/ghoul.gd'){special=true;S.add(o);ghouls.push(new Ghoul(o,add(kid('Model').mesh,o,true)))}
     else if(n.mesh){S.add(o);add(n.mesh,o)}
     else if(n.type==='OmniLight3D'){const e=+n.light_energy*6,l=new T.PointLight(new T.Color(...n.light_color.slice(0,3)),e,+n.omni_range,1.3);l.position.copy(o.position);S.add(l);lamps.push({l,e,fl:!!n.script,t:rnd(.6,4),n:0})}
-    else if(n.type==='Decal'){const c=n.modulate||[1,1,1],q=new T.Mesh(new T.PlaneGeometry(n.size[0],n.size[2]).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:texs[n.texture_albedo],color:new T.Color(...c.slice(0,3)),transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}));q.position.y=.012;q.receiveShadow=true;o.add(q);S.add(o)}
+    else if(n.type==='Decal'){const c=n.modulate||[1,1,1],q=new T.Mesh(new T.PlaneGeometry(n.size[0],n.size[2]).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:texs[n.texture_albedo],color:new T.Color(...c.slice(0,3)),normalMap:texs[n.texture_normal],roughnessMap:texs[n.texture_orm],roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));q.position.y=.012;q.receiveShadow=true;o.add(q);S.add(o)}
     else if(n.type==='CollisionShape3D'&&n.shape.size)boxes.push(new Box(m,n.shape.size));
     if(!special)for(const k of n.kids)go(k,o,m)})(D.scene,S,new T.Matrix4());
   const g=lib['assets/player/arms/fps_hands.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');arms.slide=g.scene.getObjectByName('slide');arms.slideRest=arms.slide.position.y;
   const mt=texs['assets/vfx/particles/muzzle_01.png'];sprite=new T.Sprite(new T.SpriteMaterial({map:mt,color:new T.Color(1,.8,.5),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sprite.scale.setScalar(.2);sprite.visible=false;VS.add(sprite);
-  holeMat=new T.MeshStandardMaterial({map:texs['assets/decals/bullet/bullet_hole.png'],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,roughness:.9});
+  {const b='assets/decals/bullet/bullet_hole';holeMat=new T.MeshStandardMaterial({map:texs[b+'.png'],normalMap:texs[b+'_normal.png'],roughnessMap:texs[b+'_orm.png'],roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})};
   const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(90,6,4,1)');gr.addColorStop(1,'rgba(60,2,2,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);puffMat=new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false});
+  const on=spot.visible;spot.visible=false;S.environment=pm.fromScene(S,0,.1,40,{position:new T.Vector3(0,1.5,-7)}).texture;spot.visible=on;S.environmentIntensity=.8;      // what metal and wet surfaces reflect: the corridor itself
   door.sync();bakeNav();reset()}
 function reset(){tasks=[];P.pos.copy(start);P.vel.set(0,0,0);Object.assign(P,{yaw:0,pitch:0,health:100,ammo:MAG,reserve:14,dead:false,eye:1.65,roll:0,canFire:true,reloading:false,locked:false,step:0,speed:0});spot.visible=true;arms.root.visible=true;sprite.visible=false;vFlash.intensity=flash.intensity=0;door.reset();for(const g of ghouls)g.reset();for(const p of pickups)p.reset();for(const h of holes)h.removeFromParent();holes=[];arms.cur=null;playArms('draw',0,true);hud();
   message(touch?'Left side: move (push far to sprint)   Right side: look':'WASD move   Shift sprint   C crouch   F flashlight\nLeft mouse fire   R reload   E interact   Esc menu',9)}

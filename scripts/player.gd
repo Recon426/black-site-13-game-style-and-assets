@@ -44,6 +44,8 @@ const RELOAD_CUES := {
 const CLICK_SOUND: AudioStream = preload("res://assets/audio/player/flashlight_click_1.wav")
 const HURT_SOUND: AudioStream = preload("res://assets/audio/player/voice/owlish_gasp1.ogg")
 const BULLET_HOLE: Texture2D = preload("res://assets/decals/bullet/bullet_hole.png")
+const BULLET_HOLE_NORMAL: Texture2D = preload("res://assets/decals/bullet/bullet_hole_normal.png")
+const BULLET_HOLE_ORM: Texture2D = preload("res://assets/decals/bullet/bullet_hole_orm.png")
 
 var health := 100
 var ammo := MAG_SIZE
@@ -239,7 +241,10 @@ func _hit_scan() -> void:
 func _add_bullet_hole(parent: Node3D, point: Vector3, normal: Vector3) -> void:
 	var decal := Decal.new()
 	decal.texture_albedo = BULLET_HOLE
-	decal.size = Vector3(0.09, 0.08, 0.09)
+	decal.texture_normal = BULLET_HOLE_NORMAL
+	decal.texture_orm = BULLET_HOLE_ORM
+	# Deep enough to reach the wall itself, which can sit a few centimetres off its collision box.
+	decal.size = Vector3(0.09, 0.25, 0.09)
 	parent.add_child(decal)
 	var side := Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT
 	var x_axis := side.cross(normal).normalized()

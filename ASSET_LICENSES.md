@@ -76,3 +76,4 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 - `rollershutter_door` contains two shutters, one with graffiti: hide that one.
 - `keycard` is a very simple placeholder.
 - Doors are separate pieces with no opening animation: slide or rotate them with a Tween.
+- Models listed above that came without normal, occlusion, roughness or metalness maps had them made or connected by `tools/build_pbr.py`. The Thin Zombie's colour map was also edited (painted highlights removed). `environment/reflections` is a picture of this project's own level.

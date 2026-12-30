@@ -1,47 +1,66 @@
-[gd_scene load_steps=114 format=3]
+[gd_scene load_steps=126 format=3]
 
-[ext_resource type="Script" path="res://scripts/test_corridor.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/floor_4x4.glb" id="2"]
-[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/ceiling_4x4.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/wall.glb" id="4"]
-[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/wall_door.glb" id="5"]
-[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/wallpipes.glb" id="6"]
-[ext_resource type="PackedScene" path="res://assets/props/medical_lab/hospital_bed/hospital_bed.glb" id="7"]
-[ext_resource type="PackedScene" path="res://assets/props/medical_lab/wheelchair_01/wheelchair_01.gltf" id="8"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/barrel_03/barrel_03.gltf" id="9"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/gas_cylinder/gas_cylinder.glb" id="10"]
-[ext_resource type="PackedScene" path="res://assets/environment/industrial/utility_box_01/utility_box_01.gltf" id="11"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/electric_box/electric_box.glb" id="12"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/medical_trolley/medical_trolley.glb" id="13"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/security_locker/security_locker.glb" id="14"]
-[ext_resource type="PackedScene" path="res://assets/environment/industrial/pressure_tank_2/pressure_tank_2.glb" id="15"]
-[ext_resource type="PackedScene" path="res://assets/environment/industrial/industrial_tank_sphere/industrial_tank_sphere.glb" id="16"]
-[ext_resource type="PackedScene" path="res://assets/environment/industrial/industrial_control_terminal/industrial_control_terminal.glb" id="17"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/metal_office_desk/metal_office_desk.gltf" id="18"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/crt_terminal/crt_terminal.glb" id="19"]
-[ext_resource type="PackedScene" path="res://assets/props/medical_lab/industrial_microscope/industrial_microscope.gltf" id="20"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/metal_shelving/metal_shelving.glb" id="21"]
-[ext_resource type="PackedScene" path="res://assets/props/facility/old_military_crate/old_military_crate.gltf" id="22"]
-[ext_resource type="PackedScene" path="res://assets/environment/industrial/portable_generator/portable_generator.gltf" id="23"]
-[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="24"]
-[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/lamp_1.glb" id="25"]
-[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush010.png" id="26"]
-[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush022.png" id="27"]
-[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush035.png" id="28"]
-[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking004/leaking004_albedo.png" id="29"]
-[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking004/leaking004_normal.png" id="30"]
-[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking007/leaking007_albedo.png" id="31"]
-[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking007/leaking007_normal.png" id="32"]
-[ext_resource type="Texture2D" path="res://assets/decals/signs/sign001/sign001_albedo.png" id="33"]
-[ext_resource type="Texture2D" path="res://assets/decals/signs/sign001/sign001_normal.png" id="34"]
-[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="35"]
-[ext_resource type="PackedScene" path="res://scenes/ammo_pickup.tscn" id="36"]
-[ext_resource type="PackedScene" path="res://scenes/medical_pickup.tscn" id="37"]
-[ext_resource type="PackedScene" path="res://scenes/ghoul.tscn" id="38"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="39"]
-[ext_resource type="AudioStream" path="res://assets/audio/ambience/abandoned_passages_loop.ogg" id="40"]
+[ext_resource type="Texture2D" path="res://assets/environment/reflections/corridor.exr" id="1"]
+[ext_resource type="Script" path="res://scripts/test_corridor.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/floor_4x4.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/ceiling_4x4.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/wall.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/wall_door.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/wallpipes.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/props/medical_lab/hospital_bed/hospital_bed.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/props/medical_lab/wheelchair_01/wheelchair_01.gltf" id="9"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/barrel_03/barrel_03.gltf" id="10"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/gas_cylinder/gas_cylinder.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/environment/industrial/utility_box_01/utility_box_01.gltf" id="12"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/electric_box/electric_box.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/medical_trolley/medical_trolley.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/security_locker/security_locker.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/environment/industrial/pressure_tank_2/pressure_tank_2.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/environment/industrial/industrial_tank_sphere/industrial_tank_sphere.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/environment/industrial/industrial_control_terminal/industrial_control_terminal.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/metal_office_desk/metal_office_desk.gltf" id="19"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/crt_terminal/crt_terminal.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/props/medical_lab/industrial_microscope/industrial_microscope.gltf" id="21"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/metal_shelving/metal_shelving.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/props/facility/old_military_crate/old_military_crate.gltf" id="23"]
+[ext_resource type="PackedScene" path="res://assets/environment/industrial/portable_generator/portable_generator.gltf" id="24"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="25"]
+[ext_resource type="PackedScene" path="res://assets/environment/corridor_kit/lamp_1.glb" id="26"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush010.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush010_normal.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush010_orm.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush022.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush022_normal.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush022_orm.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush035.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush035_normal.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/decals/splatter_white/brush035_orm.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking004/leaking004_albedo.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking004/leaking004_normal.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking004/leaking004_orm.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking007/leaking007_albedo.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking007/leaking007_normal.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/decals/leaks/leaking007/leaking007_orm.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/decals/signs/sign001/sign001_albedo.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/decals/signs/sign001/sign001_normal.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/decals/signs/sign001/sign001_orm.png" id="44"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://scenes/ammo_pickup.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://scenes/medical_pickup.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://scenes/ghoul.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="49"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/abandoned_passages_loop.ogg" id="50"]
 
-[sub_resource type="Environment" id="Environment_1"]
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_1"]
+panorama = ExtResource("1")
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("PanoramaSkyMaterial_1")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_3"]
+sky = SubResource("Sky_2")
+reflected_light_source = 2
 background_mode = 1
 background_color = Color(0.004, 0.005, 0.006, 1)
 ambient_light_source = 2
@@ -58,19 +77,13 @@ volumetric_fog_density = 0.018
 volumetric_fog_albedo = Color(0.75, 0.8, 0.82, 1)
 volumetric_fog_length = 36.0
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_2"]
+[sub_resource type="NavigationMesh" id="NavigationMesh_4"]
 geometry_parsed_geometry_type = 1
 cell_size = 0.1
 cell_height = 0.1
 agent_height = 1.8
 agent_radius = 0.3
 agent_max_climb = 0.2
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
-size = Vector3(4, 0.1, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
-size = Vector3(4, 0.1, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5"]
 size = Vector3(4, 0.1, 4)
@@ -151,10 +164,10 @@ size = Vector3(4, 0.1, 4)
 size = Vector3(4, 0.1, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_31"]
-size = Vector3(4, 3.6, 0.2)
+size = Vector3(4, 0.1, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_32"]
-size = Vector3(4, 3.6, 0.2)
+size = Vector3(4, 0.1, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_33"]
 size = Vector3(4, 3.6, 0.2)
@@ -184,19 +197,19 @@ size = Vector3(4, 3.6, 0.2)
 size = Vector3(4, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_42"]
-size = Vector3(1.45, 3.6, 0.2)
+size = Vector3(4, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_43"]
-size = Vector3(1.45, 3.6, 0.2)
+size = Vector3(4, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_44"]
-size = Vector3(1.1, 1.4, 0.2)
+size = Vector3(1.45, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_45"]
-size = Vector3(4, 3.6, 0.2)
+size = Vector3(1.45, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_46"]
-size = Vector3(4, 3.6, 0.2)
+size = Vector3(1.1, 1.4, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_47"]
 size = Vector3(4, 3.6, 0.2)
@@ -226,67 +239,73 @@ size = Vector3(4, 3.6, 0.2)
 size = Vector3(4, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_56"]
-size = Vector3(1.15992, 0.7, 2.20198)
+size = Vector3(4, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_57"]
-size = Vector3(0.82409, 1.1035, 1.09087)
+size = Vector3(4, 3.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_58"]
-size = Vector3(0.63394, 0.93047, 0.6386)
+size = Vector3(1.15992, 0.7, 2.20198)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_59"]
-size = Vector3(0.28861, 0.6, 0.28861)
+size = Vector3(0.82409, 1.1035, 1.09087)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_60"]
-size = Vector3(0.52, 1.12033, 0.432)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_61"]
-size = Vector3(0.46993, 0.95, 0.78804)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_62"]
-size = Vector3(0.543, 2.18, 0.5942)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_63"]
-size = Vector3(0.543, 2.18, 0.5942)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_64"]
-size = Vector3(1.18963, 2.6, 1.193)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_65"]
-size = Vector3(1.18963, 2.6, 1.193)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_66"]
-size = Vector3(2.50502, 2.6, 2.50502)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_67"]
-size = Vector3(0.90648, 1.9, 0.98355)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_68"]
-size = Vector3(2, 0.7875, 0.94721)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_69"]
-size = Vector3(1.55713, 1.9, 0.95897)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_70"]
-size = Vector3(1.81539, 0.30093, 0.97571)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_71"]
-size = Vector3(0.81834, 0.57692, 0.564)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_72"]
 size = Vector3(0.63394, 0.93047, 0.6386)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_61"]
+size = Vector3(0.28861, 0.6, 0.28861)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_62"]
+size = Vector3(0.52, 1.12033, 0.432)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_63"]
+size = Vector3(0.46993, 0.95, 0.78804)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_64"]
+size = Vector3(0.543, 2.18, 0.5942)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_65"]
+size = Vector3(0.543, 2.18, 0.5942)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_66"]
+size = Vector3(1.18963, 2.6, 1.193)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_67"]
+size = Vector3(1.18963, 2.6, 1.193)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_68"]
+size = Vector3(2.50502, 2.6, 2.50502)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_69"]
+size = Vector3(0.90648, 1.9, 0.98355)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_70"]
+size = Vector3(2, 0.7875, 0.94721)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_71"]
+size = Vector3(1.55713, 1.9, 0.95897)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_72"]
+size = Vector3(1.81539, 0.30093, 0.97571)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_73"]
+size = Vector3(0.81834, 0.57692, 0.564)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_74"]
+size = Vector3(0.63394, 0.93047, 0.6386)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_75"]
 size = Vector3(0.63394, 0.93047, 0.6386)
 
 [node name="TestCorridor" type="Node3D"]
-script = ExtResource("1")
+script = ExtResource("2")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_1")
+environment = SubResource("Environment_3")
 
 [node name="Level" type="NavigationRegion3D" parent="."]
-navigation_mesh = SubResource("NavigationMesh_2")
+navigation_mesh = SubResource("NavigationMesh_4")
 
 [node name="Structure" type="Node3D" parent="Level"]
 
@@ -295,659 +314,659 @@ navigation_mesh = SubResource("NavigationMesh_2")
 [node name="Floor" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="Model" parent="Level/Structure/Floor" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_3")
+shape = SubResource("BoxShape3D_5")
 
 [node name="Ceiling" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -2)
 
-[node name="Model" parent="Level/Structure/Ceiling" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_4")
+shape = SubResource("BoxShape3D_6")
 
 [node name="Floor2" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 
-[node name="Model" parent="Level/Structure/Floor2" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor2" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_5")
+shape = SubResource("BoxShape3D_7")
 
 [node name="Ceiling2" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -6)
 
-[node name="Model" parent="Level/Structure/Ceiling2" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling2" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_6")
+shape = SubResource("BoxShape3D_8")
 
 [node name="Floor3" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
-[node name="Model" parent="Level/Structure/Floor3" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor3" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_7")
+shape = SubResource("BoxShape3D_9")
 
 [node name="Ceiling3" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -10)
 
-[node name="Model" parent="Level/Structure/Ceiling3" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling3" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_8")
+shape = SubResource("BoxShape3D_10")
 
 [node name="Floor4" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
 
-[node name="Model" parent="Level/Structure/Floor4" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor4" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_9")
+shape = SubResource("BoxShape3D_11")
 
 [node name="Ceiling4" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -14)
 
-[node name="Model" parent="Level/Structure/Ceiling4" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling4" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_10")
+shape = SubResource("BoxShape3D_12")
 
 [node name="Floor5" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
 
-[node name="Model" parent="Level/Structure/Floor5" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor5" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_11")
+shape = SubResource("BoxShape3D_13")
 
 [node name="Ceiling5" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -18)
 
-[node name="Model" parent="Level/Structure/Ceiling5" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling5" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_12")
+shape = SubResource("BoxShape3D_14")
 
 [node name="Floor6" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -22)
 
-[node name="Model" parent="Level/Structure/Floor6" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor6" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_13")
+shape = SubResource("BoxShape3D_15")
 
 [node name="Ceiling6" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.6, -22)
 
-[node name="Model" parent="Level/Structure/Ceiling6" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling6" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_14")
+shape = SubResource("BoxShape3D_16")
 
 [node name="Floor7" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
 
-[node name="Model" parent="Level/Structure/Floor7" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor7" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_15")
+shape = SubResource("BoxShape3D_17")
 
 [node name="Ceiling7" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -22)
 
-[node name="Model" parent="Level/Structure/Ceiling7" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling7" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_16")
+shape = SubResource("BoxShape3D_18")
 
 [node name="Floor8" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -22)
 
-[node name="Model" parent="Level/Structure/Floor8" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor8" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_17")
+shape = SubResource("BoxShape3D_19")
 
 [node name="Ceiling8" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.6, -22)
 
-[node name="Model" parent="Level/Structure/Ceiling8" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling8" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_18")
+shape = SubResource("BoxShape3D_20")
 
 [node name="Floor9" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -26)
 
-[node name="Model" parent="Level/Structure/Floor9" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor9" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_19")
+shape = SubResource("BoxShape3D_21")
 
 [node name="Ceiling9" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.6, -26)
 
-[node name="Model" parent="Level/Structure/Ceiling9" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling9" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_20")
+shape = SubResource("BoxShape3D_22")
 
 [node name="Floor10" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
 
-[node name="Model" parent="Level/Structure/Floor10" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor10" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_21")
+shape = SubResource("BoxShape3D_23")
 
 [node name="Ceiling10" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -26)
 
-[node name="Model" parent="Level/Structure/Ceiling10" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling10" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_24")
 
 [node name="Floor11" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -26)
 
-[node name="Model" parent="Level/Structure/Floor11" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor11" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor11"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_23")
+shape = SubResource("BoxShape3D_25")
 
 [node name="Ceiling11" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.6, -26)
 
-[node name="Model" parent="Level/Structure/Ceiling11" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling11" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling11"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_24")
+shape = SubResource("BoxShape3D_26")
 
 [node name="Floor12" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -30)
 
-[node name="Model" parent="Level/Structure/Floor12" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor12" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor12"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_25")
+shape = SubResource("BoxShape3D_27")
 
 [node name="Ceiling12" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.6, -30)
 
-[node name="Model" parent="Level/Structure/Ceiling12" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling12" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling12"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_26")
+shape = SubResource("BoxShape3D_28")
 
 [node name="Floor13" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
 
-[node name="Model" parent="Level/Structure/Floor13" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor13" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor13"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_27")
+shape = SubResource("BoxShape3D_29")
 
 [node name="Ceiling13" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -30)
 
-[node name="Model" parent="Level/Structure/Ceiling13" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling13" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling13"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_28")
+shape = SubResource("BoxShape3D_30")
 
 [node name="Floor14" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -30)
 
-[node name="Model" parent="Level/Structure/Floor14" instance=ExtResource("2")]
+[node name="Model" parent="Level/Structure/Floor14" instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Floor14"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
-shape = SubResource("BoxShape3D_29")
+shape = SubResource("BoxShape3D_31")
 
 [node name="Ceiling14" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.6, -30)
 
-[node name="Model" parent="Level/Structure/Ceiling14" instance=ExtResource("3")]
+[node name="Model" parent="Level/Structure/Ceiling14" instance=ExtResource("4")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Ceiling14"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_30")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Wall" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.1)
 
-[node name="Model" parent="Level/Structure/Wall" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_31")
+shape = SubResource("BoxShape3D_33")
 
 [node name="Wall2" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.1, 0, -2)
 
-[node name="Model" parent="Level/Structure/Wall2" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall2" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_32")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Wall3" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0, -2)
 
-[node name="Model" parent="Level/Structure/Wall3" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall3" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_35")
 
 [node name="Wall4" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.1, 0, -6)
 
-[node name="Model" parent="Level/Structure/Wall4" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall4" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_34")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Wall5" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0, -6)
 
-[node name="Model" parent="Level/Structure/Wall5" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall5" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_37")
 
 [node name="Wall6" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.1, 0, -10)
 
-[node name="Model" parent="Level/Structure/Wall6" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall6" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_36")
+shape = SubResource("BoxShape3D_38")
 
 [node name="Wall7" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0, -10)
 
-[node name="Model" parent="Level/Structure/Wall7" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall7" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_39")
 
 [node name="Wall8" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.1, 0, -14)
 
-[node name="Model" parent="Level/Structure/Wall8" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall8" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_38")
+shape = SubResource("BoxShape3D_40")
 
 [node name="Wall9" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0, -14)
 
-[node name="Model" parent="Level/Structure/Wall9" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall9" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_39")
+shape = SubResource("BoxShape3D_41")
 
 [node name="Wall10" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.1, 0, -18)
 
-[node name="Model" parent="Level/Structure/Wall10" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall10" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_40")
+shape = SubResource("BoxShape3D_42")
 
 [node name="Wall11" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0, -18)
 
-[node name="Model" parent="Level/Structure/Wall11" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall11" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall11"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_41")
+shape = SubResource("BoxShape3D_43")
 
 [node name="WallDoor" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 
-[node name="Model" parent="Level/Structure/WallDoor" instance=ExtResource("5")]
+[node name="Model" parent="Level/Structure/WallDoor" instance=ExtResource("6")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/WallDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.275, 1.8, 0)
-shape = SubResource("BoxShape3D_42")
+shape = SubResource("BoxShape3D_44")
 
 [node name="Collision2" type="CollisionShape3D" parent="Level/Structure/WallDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.275, 1.8, 0)
-shape = SubResource("BoxShape3D_43")
+shape = SubResource("BoxShape3D_45")
 
 [node name="Collision3" type="CollisionShape3D" parent="Level/Structure/WallDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
-shape = SubResource("BoxShape3D_44")
+shape = SubResource("BoxShape3D_46")
 
 [node name="Wall12" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.1, 0, -19.9)
 
-[node name="Model" parent="Level/Structure/Wall12" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall12" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall12"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_45")
+shape = SubResource("BoxShape3D_47")
 
 [node name="Wall13" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.1, 0, -19.9)
 
-[node name="Model" parent="Level/Structure/Wall13" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall13" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall13"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_46")
+shape = SubResource("BoxShape3D_48")
 
 [node name="Wall14" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.1, 0, -22)
 
-[node name="Model" parent="Level/Structure/Wall14" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall14" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall14"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_47")
+shape = SubResource("BoxShape3D_49")
 
 [node name="Wall15" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.1, 0, -22)
 
-[node name="Model" parent="Level/Structure/Wall15" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall15" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall15"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_48")
+shape = SubResource("BoxShape3D_50")
 
 [node name="Wall16" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.1, 0, -26)
 
-[node name="Model" parent="Level/Structure/Wall16" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall16" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall16"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_49")
+shape = SubResource("BoxShape3D_51")
 
 [node name="Wall17" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.1, 0, -26)
 
-[node name="Model" parent="Level/Structure/Wall17" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall17" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall17"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_50")
+shape = SubResource("BoxShape3D_52")
 
 [node name="Wall18" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.1, 0, -30)
 
-[node name="Model" parent="Level/Structure/Wall18" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall18" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall18"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_51")
+shape = SubResource("BoxShape3D_53")
 
 [node name="Wall19" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.1, 0, -30)
 
-[node name="Model" parent="Level/Structure/Wall19" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall19" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall19"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_52")
+shape = SubResource("BoxShape3D_54")
 
 [node name="Wall20" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -32.1)
 
-[node name="Model" parent="Level/Structure/Wall20" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall20" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall20"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_53")
+shape = SubResource("BoxShape3D_55")
 
 [node name="Wall21" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32.1)
 
-[node name="Model" parent="Level/Structure/Wall21" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall21" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall21"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_54")
+shape = SubResource("BoxShape3D_56")
 
 [node name="Wall22" type="StaticBody3D" parent="Level/Structure"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -32.1)
 
-[node name="Model" parent="Level/Structure/Wall22" instance=ExtResource("4")]
+[node name="Model" parent="Level/Structure/Wall22" instance=ExtResource("5")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Structure/Wall22"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-shape = SubResource("BoxShape3D_55")
+shape = SubResource("BoxShape3D_57")
 
-[node name="WallPipes" parent="Level/Props" instance=ExtResource("6")]
+[node name="WallPipes" parent="Level/Props" instance=ExtResource("7")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.93, 2.75, -2)
 
-[node name="WallPipes2" parent="Level/Props" instance=ExtResource("6")]
+[node name="WallPipes2" parent="Level/Props" instance=ExtResource("7")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.93, 2.75, -6)
 
-[node name="WallPipes3" parent="Level/Props" instance=ExtResource("6")]
+[node name="WallPipes3" parent="Level/Props" instance=ExtResource("7")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.93, 2.75, -10)
 
-[node name="WallPipes4" parent="Level/Props" instance=ExtResource("6")]
+[node name="WallPipes4" parent="Level/Props" instance=ExtResource("7")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.93, 2.75, -14)
 
-[node name="WallPipes5" parent="Level/Props" instance=ExtResource("6")]
+[node name="WallPipes5" parent="Level/Props" instance=ExtResource("7")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.93, 2.75, -18)
 
 [node name="HospitalBed" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 1.38, 0, -6.5)
 
-[node name="Model" parent="Level/Props/HospitalBed" instance=ExtResource("7")]
+[node name="Model" parent="Level/Props/HospitalBed" instance=ExtResource("8")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/HospitalBed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.00284)
-shape = SubResource("BoxShape3D_56")
+shape = SubResource("BoxShape3D_58")
 
 [node name="Wheelchair" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, -1.3, 0, -9.6)
 
-[node name="Model" parent="Level/Props/Wheelchair" instance=ExtResource("8")]
+[node name="Model" parent="Level/Props/Wheelchair" instance=ExtResource("9")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Wheelchair"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00165, 0.55753, 0.05976)
-shape = SubResource("BoxShape3D_57")
+shape = SubResource("BoxShape3D_59")
 
 [node name="Barrel" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -3.2)
 
-[node name="Model" parent="Level/Props/Barrel" instance=ExtResource("9")]
+[node name="Model" parent="Level/Props/Barrel" instance=ExtResource("10")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Barrel"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46524, 0)
-shape = SubResource("BoxShape3D_58")
+shape = SubResource("BoxShape3D_60")
 
 [node name="GasCylinder" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0, -4)
 
-[node name="Model" parent="Level/Props/GasCylinder" instance=ExtResource("10")]
+[node name="Model" parent="Level/Props/GasCylinder" instance=ExtResource("11")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/GasCylinder"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-shape = SubResource("BoxShape3D_59")
+shape = SubResource("BoxShape3D_61")
 
 [node name="UtilityBox" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.76, 0, -2.2)
 
-[node name="Model" parent="Level/Props/UtilityBox" instance=ExtResource("11")]
+[node name="Model" parent="Level/Props/UtilityBox" instance=ExtResource("12")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/UtilityBox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56017, 0.006)
-shape = SubResource("BoxShape3D_60")
+shape = SubResource("BoxShape3D_62")
 
-[node name="ElectricBox" parent="Level/Props" instance=ExtResource("12")]
+[node name="ElectricBox" parent="Level/Props" instance=ExtResource("13")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.93, 1.1, -3.6)
 
 [node name="Trolley" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, -15)
 
-[node name="Model" parent="Level/Props/Trolley" instance=ExtResource("13")]
+[node name="Model" parent="Level/Props/Trolley" instance=ExtResource("14")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Trolley"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
-shape = SubResource("BoxShape3D_61")
+shape = SubResource("BoxShape3D_63")
 
 [node name="Locker" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.7, 0, -14.2)
 
-[node name="Model" parent="Level/Props/Locker" instance=ExtResource("14")]
+[node name="Model" parent="Level/Props/Locker" instance=ExtResource("15")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Locker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0015, 1.08, 0.0471)
-shape = SubResource("BoxShape3D_62")
+shape = SubResource("BoxShape3D_64")
 
 [node name="Locker2" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.7, 0, -14.85)
 
-[node name="Model" parent="Level/Props/Locker2" instance=ExtResource("14")]
+[node name="Model" parent="Level/Props/Locker2" instance=ExtResource("15")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Locker2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0015, 1.08, 0.0471)
-shape = SubResource("BoxShape3D_63")
+shape = SubResource("BoxShape3D_65")
 
 [node name="PressureTank" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0, -31)
 
-[node name="Model" parent="Level/Props/PressureTank" instance=ExtResource("15")]
+[node name="Model" parent="Level/Props/PressureTank" instance=ExtResource("16")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/PressureTank"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-shape = SubResource("BoxShape3D_64")
+shape = SubResource("BoxShape3D_66")
 
 [node name="PressureTank2" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -31)
 
-[node name="Model" parent="Level/Props/PressureTank2" instance=ExtResource("15")]
+[node name="Model" parent="Level/Props/PressureTank2" instance=ExtResource("16")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/PressureTank2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-shape = SubResource("BoxShape3D_65")
+shape = SubResource("BoxShape3D_67")
 
 [node name="SphereTank" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -30.3)
 
-[node name="Model" parent="Level/Props/SphereTank" instance=ExtResource("16")]
+[node name="Model" parent="Level/Props/SphereTank" instance=ExtResource("17")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/SphereTank"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-shape = SubResource("BoxShape3D_66")
+shape = SubResource("BoxShape3D_68")
 
 [node name="ControlTerminal" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -31.45)
 
-[node name="Model" parent="Level/Props/ControlTerminal" instance=ExtResource("17")]
+[node name="Model" parent="Level/Props/ControlTerminal" instance=ExtResource("18")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/ControlTerminal"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
-shape = SubResource("BoxShape3D_67")
+shape = SubResource("BoxShape3D_69")
 
 [node name="Desk" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.4, 0, -25)
 
-[node name="Model" parent="Level/Props/Desk" instance=ExtResource("18")]
+[node name="Model" parent="Level/Props/Desk" instance=ExtResource("19")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Desk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39375, 0.0045)
-shape = SubResource("BoxShape3D_68")
+shape = SubResource("BoxShape3D_70")
 
-[node name="Terminal" parent="Level/Props" instance=ExtResource("19")]
+[node name="Terminal" parent="Level/Props" instance=ExtResource("20")]
 transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -5.45, 0.79, -25.3)
 
-[node name="Microscope" parent="Level/Props" instance=ExtResource("20")]
+[node name="Microscope" parent="Level/Props" instance=ExtResource("21")]
 transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, -5.4, 0.79, -24.5)
 
 [node name="Shelving" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.4, 0, -23)
 
-[node name="Model" parent="Level/Props/Shelving" instance=ExtResource("21")]
+[node name="Model" parent="Level/Props/Shelving" instance=ExtResource("22")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Shelving"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
-shape = SubResource("BoxShape3D_69")
+shape = SubResource("BoxShape3D_71")
 
 [node name="Crate" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 4.6, 0, -26)
 
-[node name="Model" parent="Level/Props/Crate" instance=ExtResource("22")]
+[node name="Model" parent="Level/Props/Crate" instance=ExtResource("23")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Crate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00534, 0.15045, -0.17924)
-shape = SubResource("BoxShape3D_70")
+shape = SubResource("BoxShape3D_72")
 
 [node name="Generator" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 5.3, 0, -27.6)
 
-[node name="Model" parent="Level/Props/Generator" instance=ExtResource("23")]
+[node name="Model" parent="Level/Props/Generator" instance=ExtResource("24")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Generator"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00535, 0.28852, 0)
-shape = SubResource("BoxShape3D_71")
+shape = SubResource("BoxShape3D_73")
 
 [node name="Barrel2" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -21)
 
-[node name="Model" parent="Level/Props/Barrel2" instance=ExtResource("9")]
+[node name="Model" parent="Level/Props/Barrel2" instance=ExtResource("10")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Barrel2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46524, 0)
-shape = SubResource("BoxShape3D_72")
+shape = SubResource("BoxShape3D_74")
 
 [node name="Barrel3" type="StaticBody3D" parent="Level/Props"]
 transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -4.7, 0, -20.6)
 
-[node name="Model" parent="Level/Props/Barrel3" instance=ExtResource("9")]
+[node name="Model" parent="Level/Props/Barrel3" instance=ExtResource("10")]
 
 [node name="Collision" type="CollisionShape3D" parent="Level/Props/Barrel3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46524, 0)
-shape = SubResource("BoxShape3D_73")
+shape = SubResource("BoxShape3D_75")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Lamp" parent="Lights" instance=ExtResource("25")]
+[node name="Lamp" parent="Lights" instance=ExtResource("26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, -3)
 
 [node name="Light" type="OmniLight3D" parent="Lights"]
@@ -958,7 +977,7 @@ omni_range = 7.5
 omni_attenuation = 1.3
 shadow_enabled = true
 
-[node name="Lamp2" parent="Lights" instance=ExtResource("25")]
+[node name="Lamp2" parent="Lights" instance=ExtResource("26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, -9)
 
 [node name="Light2" type="OmniLight3D" parent="Lights"]
@@ -968,9 +987,9 @@ light_energy = 1.0
 omni_range = 7.5
 omni_attenuation = 1.3
 shadow_enabled = true
-script = ExtResource("24")
+script = ExtResource("25")
 
-[node name="Lamp3" parent="Lights" instance=ExtResource("25")]
+[node name="Lamp3" parent="Lights" instance=ExtResource("26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, -15)
 
 [node name="Light3" type="OmniLight3D" parent="Lights"]
@@ -980,12 +999,12 @@ light_energy = 0.8
 omni_range = 7.5
 omni_attenuation = 1.3
 shadow_enabled = true
-script = ExtResource("24")
+script = ExtResource("25")
 
-[node name="Lamp4" parent="Lights" instance=ExtResource("25")]
+[node name="Lamp4" parent="Lights" instance=ExtResource("26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, -19)
 
-[node name="Lamp5" parent="Lights" instance=ExtResource("25")]
+[node name="Lamp5" parent="Lights" instance=ExtResource("26")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 2.52, -26)
 
 [node name="Light4" type="OmniLight3D" parent="Lights"]
@@ -995,9 +1014,9 @@ light_energy = 0.9
 omni_range = 7.5
 omni_attenuation = 1.3
 shadow_enabled = true
-script = ExtResource("24")
+script = ExtResource("25")
 
-[node name="Lamp6" parent="Lights" instance=ExtResource("25")]
+[node name="Lamp6" parent="Lights" instance=ExtResource("26")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3, 2.52, -26)
 
 [node name="Emergency" type="OmniLight3D" parent="Lights"]
@@ -1011,96 +1030,114 @@ omni_range = 8.0
 [node name="BloodFloor" type="Decal" parent="Decals"]
 transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 0.3, 0, -7.6)
 size = Vector3(1.5, 0.3, 1.5)
-texture_albedo = ExtResource("26")
+texture_albedo = ExtResource("27")
+texture_normal = ExtResource("28")
+texture_orm = ExtResource("29")
 modulate = Color(0.2, 0.008, 0.006, 1)
 
 [node name="BloodFloor2" type="Decal" parent="Decals"]
 transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 0, 0, -11)
 size = Vector3(1.3, 0.3, 1.6)
-texture_albedo = ExtResource("27")
+texture_albedo = ExtResource("30")
+texture_normal = ExtResource("31")
+texture_orm = ExtResource("32")
 modulate = Color(0.1, 0.006, 0.005, 1)
 
 [node name="BloodFloor3" type="Decal" parent="Decals"]
 transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 0.2, 0, -16.5)
 size = Vector3(1.8, 0.3, 1.8)
-texture_albedo = ExtResource("28")
+texture_albedo = ExtResource("33")
+texture_normal = ExtResource("34")
+texture_orm = ExtResource("35")
 modulate = Color(0.2, 0.008, 0.006, 1)
 
 [node name="BloodFloor4" type="Decal" parent="Decals"]
 transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -1, 0, -26.5)
 size = Vector3(2.6, 0.3, 2.6)
-texture_albedo = ExtResource("26")
+texture_albedo = ExtResource("27")
+texture_normal = ExtResource("28")
+texture_orm = ExtResource("29")
 modulate = Color(0.1, 0.006, 0.005, 1)
 
 [node name="BloodWall" type="Decal" parent="Decals"]
 transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -2, 1.3, -7.5)
 size = Vector3(1.4, 0.3, 1.4)
-texture_albedo = ExtResource("27")
+texture_albedo = ExtResource("30")
+texture_normal = ExtResource("31")
+texture_orm = ExtResource("32")
 modulate = Color(0.2, 0.008, 0.006, 1)
 
 [node name="BloodWall2" type="Decal" parent="Decals"]
 transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 2, 1.2, -17)
 size = Vector3(1.5, 0.3, 1.5)
-texture_albedo = ExtResource("28")
+texture_albedo = ExtResource("33")
+texture_normal = ExtResource("34")
+texture_orm = ExtResource("35")
 modulate = Color(0.1, 0.006, 0.005, 1)
 
 [node name="Leak" type="Decal" parent="Decals"]
 transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -2, 2.2, -5)
 size = Vector3(1.6, 0.3, 2.2)
-texture_albedo = ExtResource("29")
-texture_normal = ExtResource("30")
+texture_albedo = ExtResource("36")
+texture_normal = ExtResource("37")
+texture_orm = ExtResource("38")
 
 [node name="Leak2" type="Decal" parent="Decals"]
 transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 2, 2.3, -10)
 size = Vector3(1.6, 0.3, 2.2)
-texture_albedo = ExtResource("31")
-texture_normal = ExtResource("32")
+texture_albedo = ExtResource("39")
+texture_normal = ExtResource("40")
+texture_orm = ExtResource("41")
 
 [node name="Leak3" type="Decal" parent="Decals"]
 transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 2, 2.3, -16)
 size = Vector3(1.6, 0.3, 2.2)
-texture_albedo = ExtResource("29")
-texture_normal = ExtResource("30")
+texture_albedo = ExtResource("36")
+texture_normal = ExtResource("37")
+texture_orm = ExtResource("38")
 
 [node name="Leak4" type="Decal" parent="Decals"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.5, 2.4, -32)
 size = Vector3(1.6, 0.3, 2.2)
-texture_albedo = ExtResource("31")
-texture_normal = ExtResource("32")
+texture_albedo = ExtResource("39")
+texture_normal = ExtResource("40")
+texture_orm = ExtResource("41")
 
 [node name="Leak5" type="Decal" parent="Decals"]
 transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -6, 2.3, -28)
 size = Vector3(1.6, 0.3, 2.2)
-texture_albedo = ExtResource("29")
-texture_normal = ExtResource("30")
+texture_albedo = ExtResource("36")
+texture_normal = ExtResource("37")
+texture_orm = ExtResource("38")
 
 [node name="Sign" type="Decal" parent="Decals"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.25, 1.75, -11.9)
 size = Vector3(0.45, 0.2, 0.45)
-texture_albedo = ExtResource("33")
-texture_normal = ExtResource("34")
+texture_albedo = ExtResource("42")
+texture_normal = ExtResource("43")
+texture_orm = ExtResource("44")
 
-[node name="Door" parent="." instance=ExtResource("35")]
+[node name="Door" parent="." instance=ExtResource("45")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0, -12)
 
-[node name="AmmoPickup" parent="." instance=ExtResource("36")]
+[node name="AmmoPickup" parent="." instance=ExtResource("46")]
 transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.3, 0.79, -25.7)
 
-[node name="AmmoPickup2" parent="." instance=ExtResource("36")]
+[node name="AmmoPickup2" parent="." instance=ExtResource("46")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 1.4, 0.72, -7)
 
-[node name="MedicalPickup" parent="." instance=ExtResource("37")]
+[node name="MedicalPickup" parent="." instance=ExtResource("47")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.65, 0.86, -15)
 
-[node name="Ghoul" parent="." instance=ExtResource("38")]
+[node name="Ghoul" parent="." instance=ExtResource("48")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.02, -18.3)
 
-[node name="Ghoul2" parent="." instance=ExtResource("38")]
+[node name="Ghoul2" parent="." instance=ExtResource("48")]
 transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, 2.2, 0.02, -28.5)
 
-[node name="Player" parent="." instance=ExtResource("39")]
+[node name="Player" parent="." instance=ExtResource("49")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -1.2)
 
 [node name="Ambience" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("40")
+stream = ExtResource("50")
 volume_db = -14.0
