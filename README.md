@@ -34,7 +34,9 @@ To make a Windows build, use Project > Export > Windows. Godot offers to downloa
 ## Tools
 
 - `python3 tools/build_scenes.py` rewrites **every** file in `scenes`, including changes made by hand. Needs `numpy`.
-- `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the arms and their animations. Needs `bpy`.
+- `python3 tools/build_hands.py` rebuilds the realistic hands the game uses. Its animations are in `tools/hand_clips.py`. Needs `bpy` and `numpy`.
+- `python3 tools/check_glb.py <file.glb>` lists broken triangles in a model.
+- `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the earlier arms (hand-held flashlight), which are kept but not used. Needs `bpy`.
 - `godot --headless --fixed-fps 60 --script tools/playtest.gd -- fight` plays the level. Also try `door`, `fuzz` and `reload`.
 - `python3 tools/set_export_filter.py` updates which assets go into exported builds. Run it after a scene or script starts using a new asset, or the exported game will miss it.
 - `cd web_version && npm install && npm run build` writes `build/black_site_13_play.html`. Needs `ffmpeg`.

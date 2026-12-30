@@ -1,6 +1,6 @@
 # Black Site 13: asset sources
 
-Everything here allows commercial use. Most files are CC0 (public domain, no credit needed). **Six models need a credit in the game: see the next section.**
+Everything here allows commercial use. Most files are CC0 (public domain, no credit needed). **Seven models need a credit in the game: see the next section.**
 
 ## Credits you must show in the game
 
@@ -12,6 +12,7 @@ Copy these into the credits screen:
 - "Hospital Screen" by Ouren, CC BY 3.0, https://opengameart.org/content/hospital-screen (rescaled, converted) - `props/medical_lab/hospital_screen`
 - "letto" by TiZiana (http://www.unbruco.it/offcircle/index_en.html), edits by qubodup, CC BY 3.0, https://opengameart.org/content/small-hospital-bed (rescaled, converted) - `props/medical_lab/hospital_bed`
 - "Retro Computer Terminal" by Mophs, CC BY 4.0, https://opengameart.org/content/retro-computer-terminal (converted) - `props/facility/crt_terminal`
+- Hand from "LibHand" by Marin Saric, CC BY 3.0, https://github.com/agijsberts/libhand (reposed, simplified, new nails and skin detail) - `player/arms/fps_hands`
 
 Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creativecommons.org/licenses/by/4.0/
 
@@ -43,7 +44,8 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | `environment/industrial/storage_tank_*` | rubberduck, https://opengameart.org/content/industrial-extension-pack-1-tanks |
 | `environment/industrial/pressure_tank_*` | rubberduck, https://opengameart.org/content/industrial-extension-pack-4-more-tanks |
 | `environment/doors, player/flashlight` | Poly Haven (torch recoloured black) |
-| `player/arms` | para, https://opengameart.org/content/fps-arms-rigged-only . `fps_arms_gloved` and `fps_arms_bare` are edited from it and also contain the loafbrr_1 pistol and the Poly Haven torch; the sleeve cloth is Poly Haven `denim_fabric` (recoloured) |
+| `player/arms/fps_hands` | LibHand hands (credit above) with the loafbrr_1 pistol, a pistol light made for this project, and Poly Haven `denim_fabric` sleeves (recoloured) |
+| `player/arms/fps_arms*` | para, https://opengameart.org/content/fps-arms-rigged-only . `fps_arms_gloved` and `fps_arms_bare` are edited from it and also contain the loafbrr_1 pistol and the Poly Haven torch; the sleeve cloth is Poly Haven `denim_fabric` (recoloured) |
 | `player/pistol/animatable_pistol` | loafbrr_1, https://opengameart.org/content/pistol-5 (darkened) |
 | `pickups/keycard` | codeinfernogames, https://opengameart.org/content/3d-keycard |
 | `pickups/first_aid_kit` | GGBotNet, https://opengameart.org/content/first-aid-kit-3d |
@@ -66,7 +68,8 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 - Kits such as `modular_airduct_*`, `modular_electric_cables` and `modular_industrial_pipes_01` hold many pieces in one file: split them into scenes.
 - `decals/splatter_white` is white on transparent: tint it with the Decal node's modulate colour.
 - `animatable_pistol` has separate slide, hammer, trigger and magazine parts. The animated copy is inside `fps_arms_gloved`. Its spare magazine sits beside it as its own object.
-- `fps_arms_gloved` / `fps_arms_bare` hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire`, `reload_tactical`, `reload_speed` and `reload_slide_stop` clips. `fps_arms` is the unedited original.
+- `fps_hands` is the one the game uses: bare realistic hands, with the light mounted on the pistol.
+- `fps_arms_gloved` / `fps_arms_bare` (earlier versions, not used) hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire`, `reload_tactical`, `reload_speed` and `reload_slide_stop` clips. `fps_arms` is the unedited original.
 - `facility_kit` walls carry a small "A" logo in `T_Decals.png`: edit that one image to put your own logo everywhere.
 - `rollershutter_door` contains two shutters, one with graffiti: hide that one.
 - `keycard` is a very simple placeholder.

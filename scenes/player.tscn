@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/player/arms/fps_arms_gloved.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/player/arms/fps_hands.glb" id="2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/particles/muzzle_01.png" id="3"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="4"]
 
@@ -35,7 +35,7 @@ near = 0.04
 far = 80.0
 
 [node name="Flashlight" type="SpotLight3D" parent="Head/Camera"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, -0.12, -0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.1, -0.15)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 8.0
 light_volumetric_fog_energy = 0.6

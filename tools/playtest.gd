@@ -57,6 +57,13 @@ func run() -> void:
 		await wait(2.0); P.health = mini(P.health, 60)
 		print("to trolley ", await go(0, -14) and await go(-0.6, -15)); look(Vector3(-1.65, 0.93, -15)); await wait(0.3); print("prompt ", prompt()); await tap("interact"); print("hp ", P.health)
 		print("to lab ", await go(0, -21) and await go(-4, -25.7, 20)); look(Vector3(-5.3, 0.9, -25.7)); await wait(0.3); print("prompt ", prompt()); await tap("interact"); print("reserve ", P.reserve)
+	elif only == "film":   # -- film <outdir/> <0-2>: saves every frame of one reload; run with --fixed-fps 30
+		var idx := int(OS.get_cmdline_user_args()[2]); P.position = Vector3(0, 0, -20.6); P.ammo = 3 if idx == 0 else 0; P._slide_locked = idx > 0; P._empty_reloads = idx - 1
+		for n in ["Ghoul", "Ghoul2"]: W.get_node(n).queue_free()
+		await wait(0.7); P._hud.visible = false; P._reload()
+		for i in 100:
+			await shot("f%d_%03d" % [idx, i])
+			if not P._reloading: break
 	elif only == "reload":
 		for n in ["Ghoul", "Ghoul2"]: W.get_node(n).queue_free()
 		P.reserve = 40; await wait(0.6)

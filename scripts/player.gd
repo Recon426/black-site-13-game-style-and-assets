@@ -57,6 +57,7 @@ var _crouched := false
 var _step_distance := 0.0
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
+var _lens: BaseMaterial3D
 var _muzzle_bone := -1
 var _slide_bone := -1
 var _slide_locked := false
@@ -127,6 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_reload()
 	elif event.is_action_pressed("flashlight"):
 		_flashlight.visible = not _flashlight.visible
+		if _lens:
+			_lens.emission_enabled = _flashlight.visible
 		_play(_misc_audio, CLICK_SOUND)
 	elif event.is_action_pressed("interact"):
 		var target := _interact_target()
@@ -298,7 +301,7 @@ func _hold_slide_open() -> void:
 
 
 func _setup_arms() -> void:
-	# The arms, pistol and torch share one skeleton, so each clip moves all three.
+	# The hands, pistol and its light share one skeleton, so each clip moves them all.
 	_anim = _weapon.find_children("*", "AnimationPlayer", true, false)[0]
 	_skeleton = _weapon.find_children("*", "Skeleton3D", true, false)[0]
 	_muzzle_bone = _skeleton.find_bone("muzzle")
@@ -339,6 +342,17 @@ func _isolate_view_model() -> void:
 		mesh.layers = 2
 		mesh.extra_cull_margin = 1.0
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material.resource_name == "Skin":
+				# Light bleeding through the skin is what stops it looking like plastic.
+				material.subsurf_scatter_enabled = true
+				material.subsurf_scatter_skin_mode = true
+				material.subsurf_scatter_strength = 0.35
+			elif material.resource_name == "LightLens":
+				_lens = material
+				_lens.emission_enabled = true
+				_lens.emission_energy_multiplier = 3.0
 
 
 func _interact_target() -> Node3D:

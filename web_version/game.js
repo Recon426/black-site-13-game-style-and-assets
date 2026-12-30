@@ -61,7 +61,7 @@ function hurtFlash(){const e=$('dmg');e.style.transition='none';e.style.opacity=
 // ---------------------------------------------------------------- player
 const P={pos:V(),vel:V(),yaw:0,pitch:0,health:100,ammo:MAG,reserve:14,dead:false,crouch:false,eye:1.65,roll:0,canFire:true,reloading:false,step:0};
 const keys={},stick={x:0,y:0};let clip='',clipEnd=0;
-const spot=new T.SpotLight(new T.Color(1,.95,.85),45,24,27*Math.PI/180,.5,1.2);spot.position.set(-.18,-.12,-.1);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0015;spot.shadow.normalBias=.02;spot.shadow.camera.near=.3;cam.add(spot);cam.add(spot.target);spot.target.position.set(-.05,-.03,-5);
+const spot=new T.SpotLight(new T.Color(1,.95,.85),45,24,27*Math.PI/180,.5,1.2);spot.position.set(.05,-.1,-.15);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0015;spot.shadow.normalBias=.02;spot.shadow.camera.near=.3;cam.add(spot);cam.add(spot.target);spot.target.position.set(-.05,-.03,-5);
 const flash=new T.PointLight(new T.Color(1,.75,.4),0,7,1.3);S.add(flash);
 let sprite,holes=[];
 function playArms(n,blend,once){const a=arms.act[n];if(arms.cur&&arms.cur!==a&&blend){a.reset().play();arms.cur.crossFadeTo(a,blend,false)}else{arms.mix.stopAllAction();a.reset().play()}a.setLoop(once?T.LoopOnce:T.LoopRepeat);a.clampWhenFinished=true;arms.cur=a;clip=n;clipEnd=once?time+a.getClip().duration:0}
@@ -135,7 +135,7 @@ async function build(){const names=Object.keys(D.map);let n=0;const GL=new GLTFL
     else if(n.type==='Decal'){const c=n.modulate||[1,1,1],q=new T.Mesh(new T.PlaneGeometry(n.size[0],n.size[2]).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:texs[n.texture_albedo],color:new T.Color(...c.slice(0,3)),transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}));q.position.y=.012;q.receiveShadow=true;o.add(q);S.add(o)}
     else if(n.type==='CollisionShape3D'&&n.shape.size)boxes.push(new Box(m,n.shape.size));
     if(!special)for(const k of n.kids)go(k,o,m)})(D.scene,S,new T.Matrix4());
-  const g=lib['assets/player/arms/fps_arms_gloved.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');arms.slide=g.scene.getObjectByName('slide');arms.slideRest=arms.slide.position.y;
+  const g=lib['assets/player/arms/fps_hands.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');arms.slide=g.scene.getObjectByName('slide');arms.slideRest=arms.slide.position.y;
   const mt=texs['assets/vfx/particles/muzzle_01.png'];sprite=new T.Sprite(new T.SpriteMaterial({map:mt,color:new T.Color(1,.8,.5),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sprite.scale.setScalar(.2);sprite.visible=false;VS.add(sprite);
   holeMat=new T.MeshStandardMaterial({map:texs['assets/decals/bullet/bullet_hole.png'],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,roughness:.9});
   const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(90,6,4,1)');gr.addColorStop(1,'rgba(60,2,2,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);puffMat=new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false});
