@@ -137,11 +137,14 @@ sys.path.insert(0, ROOT + 'tools'); import pistol_shapes as PS_
 AT = np.array([0, .033, .0916])                         # where the pistol sits in weapon space
 def wp(u, v, w=0): return np.array([w * PS_.SCALE, (240 - u) * PS_.SCALE, (200 - v) * PS_.SCALE]) + AT      # drawing units (tools/pistol_shapes.py) -> weapon space
 def tag(o, g): o.vertex_groups.clear(); o.vertex_groups.new(name=g).add(range(len(o.data.vertices)), 1, 'REPLACE'); o['bone'] = g
-BONEOF = {'Slide': 'slide', 'Trigger': 'trigger', 'Magazine': 'magazine', 'Round1': 'rounds', 'Round2': 'rounds'}; parts = []
-for o in import_gltf(ROOT + 'assets/player/pistol/duty_pistol/duty_pistol.glb'):
+MAGS = ('magazine', 'magazine2'); ROUNDS = [f'round{k + 1}' for k in range(PS_.SLOTS)] + ['follower']      # each round is its own bone, so the game can show how many are left
+PARTS2 = {b + ('' if m == 'magazine' else '_2'): m for m in MAGS for b in ROUNDS}      # bone -> the magazine it is in
+BONEOF = {'Slide': 'slide', 'Trigger': 'trigger', 'Magazine': 'magazine', 'Follower': 'follower', **{f'Round{k + 1}': f'round{k + 1}' for k in range(PS_.SLOTS)}}; parts = []
+for o in import_gltf(os.environ.get('PISTOL') or ROOT + 'assets/player/pistol/duty_pistol/duty_pistol.glb'):
     if o.type != 'MESH': continue
     m = o.matrix_world.copy(); o.parent = None; o.data = o.data.copy(); o.data.transform(Matrix.Translation(AT) @ m); o.matrix_world = Matrix(); g = BONEOF.get(o.name.split('.')[0], 'weapon'); tag(o, g); parts.append(o)
-    if g in ('magazine', 'rounds'): o2 = o.copy(); o2.data = o.data.copy(); COL.objects.link(o2); tag(o2, 'magazine2'); parts.append(o2)
+    if g == 'magazine' or g in PARTS2: o2 = o.copy(); o2.data = o.data.copy(); COL.objects.link(o2); tag(o2, 'magazine2' if g == 'magazine' else g + '_2'); parts.append(o2)
+    if g == 'round1': o2 = o.copy(); o2.data = o.data.copy(); COL.objects.link(o2); tag(o2, 'loose_round'); parts.append(o2)
 for m in bpy.data.materials:
     if m.name.startswith('Pistol_led'): m.name = 'LightLens'
 def solid(names, bounds, fill, h=1.):
@@ -181,32 +184,35 @@ if (RT @ EN)[1] > 0: EX, EN = EX, -EN
 QN = 90 if (R4(EN, 90)[:3, :3] @ AX).dot(EX) < 0 else -90                                          # turns the hand anticlockwise as the player sees it
 LB = MB - EX * .012 - AX * .027; LM = T4(LB) @ R4(EN, -QN) @ T4(-MB)                               # the L hold: the fresh magazine lies across the fingers, square to the old one
 PR = START
-if os.environ.get('FIT') or not os.path.exists(SRC + 'grips.npz'): exec(open(ROOT + 'tools/fit_grips.py').read())
+if os.environ.get('FIT') not in (None, 'ammo') or not os.path.exists(SRC + 'grips.npz'): exec(open(ROOT + 'tools/fit_grips.py').read())
 g_ = np.load(SRC + 'grips.npz'); GR, GS, PI, PT = g_['GR'], g_['GS'], list(g_['PI']), list(g_['PT']); PR, PS = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PR', 'PS'))
 GM, GL = g_['GM'], g_['GL']; PM, PL = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PM', 'PL'))        # one magazine, and the L hold on two
+if os.environ.get('FIT') or not os.path.exists(SRC + 'ammo_grips.npz'): exec(open(ROOT + 'tools/fit_ammo_grips.py').read())
+g_ = np.load(SRC + 'ammo_grips.npz'); GW, GN, GO = g_['GW'], g_['GN'], g_['GO']; PW, PN, PO = ({g: list(map(float, v)) for g, v in zip(FING, g_[k])} for k in ('PW', 'PN', 'PO'))        # wrapped round a magazine, pinching a round, over the slide
 def blend(*pw):
     s = sum(w for _, w in pw); return {g: [sum(p[g][i] * w for p, w in pw) / s for i in range(4)] for g in FING}
 
 # ---- skeleton: every bone rests unrotated, so poses are plain matrices
-L1, L2 = .30, .265; HEAD = {'root': (0, 0, 0)}; PAR = {'root': None}
+PITCH = PS_.PITCH * PS_.SCALE; L1, L2 = .30, .265; HEAD = {'root': (0, 0, 0)}; PAR = {'root': None}
 for s in 'RL':
     w = WRIST[s]; HEAD['upper_arm.' + s] = w - np.array([0, L1 + L2, 0]); HEAD['forearm.' + s] = w - np.array([0, L2, 0]); HEAD['hand.' + s] = w; PAR['upper_arm.' + s] = 'root'; PAR['forearm.' + s] = 'upper_arm.' + s; PAR['hand.' + s] = 'forearm.' + s
     for g in FING:
         for i in range(3): n = f'{g}{i+1}.{s}'; HEAD[n] = ap(K4(s), JO[g][i]); PAR[n] = 'hand.' + s if i == 0 else f'{g}{i}.{s}'
-HEAD.update(weapon=(0, 0, 0), slide=wp(82, 100.8), magazine=MB, magazine2=MB, rounds=MB, trigger=wp(269, 160), muzzle=wp(76, 100.8), beam=wp(43, PS_.LV))
-for b in ('slide', 'magazine', 'magazine2', 'rounds', 'trigger', 'muzzle', 'beam'): PAR[b] = 'weapon'
+HEAD.update(weapon=(0, 0, 0), slide=wp(82, 100.8), magazine=MB, magazine2=MB, stack=MB, loose_round=MB, **{b: MB for b in PARTS2}, trigger=wp(269, 160), muzzle=wp(76, 100.8), beam=wp(43, PS_.LV))
+for b in ('slide', 'magazine', 'magazine2', 'loose_round', 'trigger', 'muzzle', 'beam'): PAR[b] = 'weapon'
+PAR['stack'] = 'magazine2'; PAR.update({b: 'stack' if m == 'magazine2' else m for b, m in PARTS2.items()})      # stack: the rounds going down as another is pressed in on top
 PAR['weapon'] = 'root'; ad = bpy.data.armatures.new('Arms'); A = bpy.data.objects.new('Arms', ad); COL.objects.link(A); bpy.context.view_layer.objects.active = A; bpy.ops.object.mode_set(mode='EDIT')
 for b, h in HEAD.items(): e = ad.edit_bones.new(b); e.head = h; e.tail = Vector(h) + Vector((0, .02, 0)); e.roll = 0
 for b, p in PAR.items():
     if p: ad.edit_bones[b].parent = ad.edit_bones[p]
 bpy.ops.object.mode_set(mode='OBJECT')
-def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, empty=False, gr=None):
-    """w: pistol. hl, pl: left hand matrix and finger pose. Returns each bone's movement from rest, in camera space."""
+def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, hr=None, loose=None, stack=0, lsh=(0, 0, 0)):
+    """w: pistol. hl, pl: left hand matrix and finger pose. hr: right hand, when it is not on the pistol. loose: a round in the hand. lsh: moves the left shoulder. Returns each bone's movement from rest, in camera space."""
     X = {'root': np.eye(4), 'weapon': w}
-    for s, G, pose in (('R', w @ (GR if gr is None else gr), pr or PR), ('L', hl, pl)):
+    for s, G, pose in (('R', w @ GR if hr is None else hr, pr or PR), ('L', hl, pl)):
         Ki = np.linalg.inv(K4(s)); M = G @ Ki; X['hand.' + s] = M
         for n, c in fk(pose).items(): X[f'{n}.{s}'] = G @ c @ Ki
-        sg = 1 if s == 'R' else -1; wr = G[:3, 3]; sh = np.array([.21 * sg, -.10, -.30]); d = wr - sh; mx = (L1 + L2) * .985
+        sg = 1 if s == 'R' else -1; wr = G[:3, 3]; sh = np.array([.21 * sg, -.10, -.30]) + (np.asarray(lsh, float) if s == 'L' else 0); d = wr - sh; mx = (L1 + L2) * .985
         if np.linalg.norm(d) > mx: sh = wr - unit(d) * mx; d = wr - sh
         D = np.linalg.norm(d); a = (L1 * L1 - L2 * L2 + D * D) / (2 * D); hh = math.sqrt(max(0, L1 * L1 - a * a)); n = d / D; pole = np.array([.8 * sg, -.1, -1.]); pole = unit(pole - n * pole.dot(n)); el = sh + n * a + pole * hh
         def aim(b, p0, p1, up):   # rest: along +Y, back of the hand along +Z
@@ -214,14 +220,14 @@ def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, empty=False,
         back = M[:3, :3] @ np.array([0, 0, 1.]); X['forearm.' + s] = aim('forearm.' + s, el, wr, back)
         y = unit(el - sh); tw = unit(back - y * y.dot(back)); X['upper_arm.' + s] = aim('upper_arm.' + s, sh, el, tw)
     p = np.asarray(HEAD['trigger']); m1 = w if mag is None else mag
-    X.update(slide=w @ T4((0, -slide, 0)), magazine=m1, rounds=m1 @ T4(AX * -.045) if empty else m1,      # an empty magazine keeps its rounds out of sight inside its body
-             magazine2=w @ T4((0, -.3, -1.5)) if mag2 is None else mag2, trigger=w @ about(p, (1, 0, 0), trig), muzzle=w, beam=w); return X
+    m2 = w @ T4((0, -.3, -1.5)) if mag2 is None else mag2; X.update(slide=w @ T4((0, -slide, 0)), magazine=m1, magazine2=m2, stack=m2 @ T4(AX * -stack * PITCH), loose_round=w @ T4((0, -.3, -1.5)) if loose is None else loose, trigger=w @ about(p, (1, 0, 0), trig), muzzle=w, beam=w)
+    X.update({b: X[PAR[b]] for b in PARTS2}); return X
 def clip(name, n, fn):
     prev = {}; A.animation_data_create(); act = bpy.data.actions.new(name); act.use_fake_user = True; A.animation_data.action = act
     for f in range(n + 1):
         X = solve(**fn(f))
         for b, p in PAR.items():
-            if p is None: continue
+            if p is None or b in PARTS2: continue             # the game sets the rounds and followers
             pb = A.pose.bones[b]; h = np.asarray(HEAD[b]); hp = np.asarray(HEAD[p]); L = np.linalg.inv(X[p] @ T4(hp)) @ X[b] @ T4(h); l, q, _ = Matrix(L.tolist()).decompose(); pb.rotation_mode = 'QUATERNION'
             if b in prev and q.dot(prev[b]) < 0: q.negate()
             prev[b] = q.copy(); pb.location = l - Vector(h - hp); pb.rotation_quaternion = q; pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)

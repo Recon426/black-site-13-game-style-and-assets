@@ -4,7 +4,7 @@ import multiprocessing as mp, math, os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import pistol_shapes as P, pistol_paint as K
-OUT = os.path.join(HERE, '../assets/player/pistol/duty_pistol/'); H = float(os.environ.get('H', .38)); SIZE = int(os.environ.get('SIZE', 2048)); S = P.SCALE; U0, V0 = 240., 200.
+OUT = os.environ.get('OUT') or os.path.join(HERE, '../assets/player/pistol/duty_pistol/'); H = float(os.environ.get('H', .38)); SIZE = int(os.environ.get('SIZE', 2048)); S = P.SCALE; U0, V0 = 240., 200.
 
 def world(p): return np.stack([p[:, 2] * S, (U0 - p[:, 0]) * S, (V0 - p[:, 1]) * S], 1)         # barrel +Y, up +Z, right +X
 def turn(n): return np.stack([n[:, 2], -n[:, 0], -n[:, 1]], 1)
@@ -48,7 +48,10 @@ def main():
             vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-9
             me.vertices.foreach_set('co', world(V).astype(np.float32).ravel()); me.update()
             if (np.cross(*(world(V)[F[:, k]] - world(V)[F[:, 0]] for k in (1, 2))) * turn(vn)[F[:, 0]]).sum() < 0: me.flip_normals(); me.update(); me.loops.foreach_get('vertex_index', L); F = L.reshape(-1, 3); uv = np.empty(len(L) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 3, 2)
-            me.shade_smooth(); me.normals_split_custom_set_from_vertices(turn(vn).tolist()); me.calc_tangents(); q = lambda a, d: (lambda z: (me.loops.foreach_get(a, z), z.reshape(-1, 3, d))[1])(np.empty(len(L) * d, np.float32)); TT, NN, SG = q('tangent', 3), q('normal', 3), q('bitangent_sign', 1)
+            me.shade_smooth(); me.normals_split_custom_set_from_vertices(turn(vn).tolist())
+            if n == 'magazine':                          # around the counting holes, let flat faces keep their own direction
+                fw = np.cross(*(world(V)[F[:, k]] - world(V)[F[:, 0]] for k in (1, 2))); fw /= np.linalg.norm(fw, axis=1, keepdims=True) + 1e-12; ln = turn(vn)[F]; hard = (ln * fw[:, None]).sum(2) < .96; me.normals_split_custom_set(np.where(hard[:, :, None], fw[:, None], ln).reshape(-1, 3).tolist())
+            me.calc_tangents(); q = lambda a, d: (lambda z: (me.loops.foreach_get(a, z), z.reshape(-1, 3, d))[1])(np.empty(len(L) * d, np.float32)); TT, NN, SG = q('tangent', 3), q('normal', 3), q('bitangent_sign', 1)
             T, B = raster(uv, SIZE); y, x = np.nonzero(T >= 0); i = T[y, x]; b = B[y, x]; W = np.stack([1 - b.sum(1), b[:, 0], b[:, 1]], 1)[:, :, None]; pos = (V[F[i]] * W).sum(1)
             way = (vn[F[i]] * W).sum(1); way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-9; k = max(1, len(pos) // 120000); parts = [(n, c, e) for c, e in zip(np.array_split(pos, k), np.array_split(way, k))]; R = pool.map(K.sample, parts, chunksize=1); wn = turn(np.concatenate([r[0] for r in R])); ed = np.concatenate([r[1] for r in R]); ao = np.concatenate([r[2] for r in R]); pp = np.concatenate([r[3] for r in R])
             t, nn = (TT[i] * W).sum(1), (NN[i] * W).sum(1); bt = np.cross(nn, t) * SG[i][:, 0]; Mx = np.stack([t, bt, nn], 2); ts = np.linalg.solve(Mx + np.eye(3) * 1e-7, wn[:, :, None])[:, :, 0]; ts /= np.linalg.norm(ts, axis=1, keepdims=True) + 1e-9; low = ts[:, 2] < .15; ts[low] = (0, 0, 1)
@@ -76,12 +79,12 @@ def main():
         o = O[ns[0]]; o.name = o.data.name = name; pv = world(np.array([pivot], float))[0]; o.data.transform(__import__('mathutils').Matrix.Translation(-pv)); o.location = pv; return o
     root = bpy.data.objects.new('DutyPistol', None); C.collection.objects.link(root)
     fr, sl, ba, tr, co, li = join('Frame', ['frame']), join('Slide', ['slide', 'slide_bits', 'sight_dots']), join('Barrel', ['barrel']), join('Trigger', ['trigger'], (269, 160, 0)), join('Controls', ['controls']), join('Light', ['light', 'reflector', 'led', 'lens'])
-    mg = join('Magazine', ['magazine'], (*P.MAG_O, 0)); ct = O['cartridge']; ct.name = ct.data.name = 'Cartridge'; mv = lambda n, u, v, w: (lambda e: (C.collection.objects.link(e), setattr(e, 'location', world(np.array([[u, v, w]], float))[0]), e)[2])(bpy.data.objects.new(n, None))
+    mg = join('Magazine', ['magazine'], (*P.MAG_O, 0)); fo = join('Follower', ['follower'], (*P.MAG_O, 0)); fo.parent = mg; C.view_layer.update(); fo.matrix_parent_inverse = mg.matrix_world.inverted(); ct = O['cartridge']; ct.name = ct.data.name = 'Cartridge'; mv = lambda n, u, v, w: (lambda e: (C.collection.objects.link(e), setattr(e, 'location', world(np.array([[u, v, w]], float))[0]), e)[2])(bpy.data.objects.new(n, None))
     # the cartridge was drawn base to tip along u: recentre its origin on its base, tip forward (+Y)
     ct.data.transform(__import__('mathutils').Matrix(((1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))) @ __import__('mathutils').Matrix.Translation((0, -U0 * S, -V0 * S))); ct.data.flip_normals()
     for o in (fr, sl, ba, tr, co, li, mg, mv('Muzzle', 78, 100.8, 0), mv('Beam', 44, P.LV, 0), mv('Eject', 243, 92, 24)): o.parent = root
     C.view_layer.update(); c, s = math.cos(P.MAG_T), math.sin(P.MAG_T)
-    for k, (t, w) in enumerate(((13.5, 0), (32, 2))):
+    for k, (t, w) in enumerate((P.slot(k), 0 if k == 0 else -1.5 * (-1) ** k) for k in range(P.SLOTS)):
         r = bpy.data.objects.new(f'Round{k + 1}', ct.data); C.collection.objects.link(r); q = (P.MAG_O[0] + 25.5 * c + t * s, P.MAG_O[1] - 25.5 * s + t * c, w); r.location = world(np.array([q]))[0]; r.rotation_euler = (-P.MAG_T * .45, 0, 0); r.parent = mg; r.matrix_parent_inverse = mg.matrix_world.inverted()
     def export(path, objs):
         bpy.ops.object.select_all(action='DESELECT')

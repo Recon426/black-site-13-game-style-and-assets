@@ -1,10 +1,10 @@
 extends CanvasLayer
-## Minimal HUD, built in code: crosshair, health, ammo, prompts and messages.
+## Minimal HUD, built in code: crosshair, health, prompts and messages.
+## Ammunition is never shown: the player looks at the magazine instead.
 
 const CROSSHAIR: Texture2D = preload("res://assets/ui/crosshairs/crosshair_001.png")
 
 var _health := Label.new()
-var _ammo := Label.new()
 var _prompt := Label.new()
 var _message := Label.new()
 var _damage := ColorRect.new()
@@ -27,8 +27,6 @@ func _init() -> void:
 	_place(crosshair, Vector2(0.5, 0.5), Rect2(-12, -12, 24, 24))
 
 	_add_label(_health, Vector2(0.0, 1.0), Rect2(32, -72, 300, 40), 26)
-	_add_label(_ammo, Vector2(1.0, 1.0), Rect2(-332, -72, 300, 40), 26)
-	_ammo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_add_label(_prompt, Vector2(0.5, 0.5), Rect2(-300, 60, 600, 40), 22)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_add_label(_message, Vector2(0.5, 0.25), Rect2(-500, 0, 1000, 120), 26)
@@ -38,14 +36,14 @@ func _init() -> void:
 func _ready() -> void:
 	show_message(
 		"WASD move   Shift sprint   Ctrl crouch   F flashlight\n"
-		+ "Left mouse fire   R reload   E interact   Esc free mouse",
-		9.0
+		+ "Left mouse fire   R reload   Q look at magazine   T load loose rounds\n"
+		+ "E interact   Esc free mouse",
+		12.0
 	)
 
 
-func set_stats(health: int, ammo: int, reserve: int) -> void:
+func set_health(health: int) -> void:
 	_health.text = "HEALTH  %d" % health
-	_ammo.text = "%d / %d" % [ammo, reserve]
 
 
 func set_prompt(text: String) -> void:

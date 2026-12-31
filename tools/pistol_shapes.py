@@ -210,6 +210,11 @@ def magbody(u, v, w, well=False):
     d = rmax(rmax(s - 28.5, -s - 33.5, .1), (aw - hw) * (.95), 5.5)
     if well: return np.maximum(np.maximum(d, -t), 0 * u - 1)
     return np.maximum(d, np.maximum(-t, v - 319))
+PITCH, SLOTS, HOLE_W = 18.5, 7, -4.5                      # distance between rounds, how many there are, and where the counting holes sit
+def slot(k): return 13.5 + PITCH * k                    # how far down the magazine round k lies; 0 is the top one
+def follower(u, v, w):                                   # the orange block under the rounds, drawn where it sits in an empty magazine
+    s, t = mag_coords(u, v); aw = abs(w); d = rmax(rmax(rect(s, -29.5, 24.5), rect(t + aw * .10, 6, 25), 1.4), aw - 8.6, 1.4)
+    return cut(d, np.maximum(rect(s, -10, 8), 9.5 - t), .5)
 def magazine(u, v, w):
     s, t = mag_coords(u, v); aw = abs(w); d = magbody(u, v, w); d = rmax(d, np.maximum(8 - t + np.clip((6 - s) * .35, 0, 9), -100), .5); d0 = d
     # pressed panels down each side, pointed at the top
@@ -219,6 +224,7 @@ def magazine(u, v, w):
     d = cut(d, np.maximum(np.maximum(-s - 40, s + 14 - (22 - t) * .5), t - 23), .5)
     d = cut(d, np.maximum(np.maximum(abs(t - 71) - 3.4, abs(s + 27) - 6), 13 - aw), .4); d = cut(d, np.maximum(cyl(t - 47, w, 2.4), s + 26), .3)
     k = (t - 88) % 7.4 - 3.7; d = cut(d, np.maximum(np.maximum(cyl(k * 1., s + 21.5, 1.5), rect(t, 88, 176)), w + 12), .25)
+    for k in range(1, SLOTS): d = cut(d, np.maximum(cyl(t - slot(k), w - HOLE_W, 4.4), 6 - s), .5)      # counting holes down the back; each shows the brass of its round
     base = polyd(fillet([(334.5, 317, 3), (337, 316.3, 1), (414, 316.3, 1), (417.5, 326, 2.5), (415, 329, 2), (337, 329, 2.5), (334.5, 326, 2)]), u, v); r0 = np.sqrt(np.maximum(353 - u, 0) ** 2 + np.maximum(aw - 8, 0) ** 2)
     b = rmax(rmax(base, aw - 27, 1.6), np.where(u < 353, r0 - 19.3, -5), .8)
     b = cut(b, np.maximum(np.maximum(aw - 21, rect(v, 318.5, 326)), 413.5 - u), .4)
@@ -234,7 +240,7 @@ PARTS = {   # function, bounds (u, v, w), triangles, texture set
     'barrel': (barrel, (76, 279, 78, 141, -25, 25), 4200, 'slide'), 'trigger': (trigger, (243, 292, 150, 207, -9, 9), 2000, 'slide'), 'controls': (controls, (212, 390, 116, 209, -38, 38), 6500, 'slide'),
     'frame': (frame, (80, 441, 119, 319, -31, 31), 24000, 'frame'), 'light': (light, (40, 208, 145, 219, -37, 37), 14000, 'light'),
     'reflector': (reflector, (46, 73, 163, 211, -23, 23), 1400, 'light'), 'led': (led, (63, 72, 180, 193, -6, 6), 200, 'light'), 'lens': (lens, (45, 51, 164, 209, -23, 23), 300, 'light'),
-    'magazine': (magazine, (300, 421, 126, 332, -29, 29), 7000, 'magazine'), 'cartridge': (cartridge, (-2, 58, -11, 11, -11, 11), 1100, 'magazine')}
+    'magazine': (magazine, (300, 421, 126, 332, -29, 29), 14000, 'magazine'), 'follower': (follower, (298, 372, 120, 176, -10, 10), 500, 'magazine'), 'cartridge': (cartridge, (-2, 58, -11, 11, -11, 11), 1100, 'magazine')}
 
 def grid(name, h):
     fn, b, _, _ = PARTS[name]; ax = [np.arange(b[2 * i], b[2 * i + 1] + h, h, dtype=f32) for i in range(3)]

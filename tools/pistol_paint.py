@@ -46,6 +46,14 @@ def sample(a):
     ed = sum(F(p + d * r) for d in (t, -t, b, -b)) / (4 * r); ao = sum(np.clip((d - F(p + n * d)) / d, 0, 1) * k for d, k in ((1.5, .3), (4, .35), (9, .35)))
     return m.astype(np.float32), ed.astype(np.float32), (1 - ao).astype(np.float32), p
 
+def digits():                                            # 2 to 7 as one strip of 60 x 90 pixel cells
+    from PIL import Image, ImageDraw, ImageFont; im = Image.new('L', (60 * 8, 90)); d = ImageDraw.Draw(im); f = ImageFont.load_default(96)
+    for k in range(2, 8): b = d.textbbox((0, 0), str(k), font=f); d.text((60 * k + 30 - (b[0] + b[2]) / 2, 45 - (b[1] + b[3]) / 2), str(k), font=f, fill=255)
+    return np.asarray(im, np.float32) / 255
+def numbers(s, t, w):                                    # white figures beside the counting holes
+    k = np.rint((t - P.slot(0)) / P.PITCH).astype(int); x = (w - 7.8) / 8.2 + .5; y = (t - P.slot(k)) / 12.3 + .5; ok = (s > 27) & (k >= 1) & (k < P.SLOTS) & (x > 0) & (x < 1) & (y > 0) & (y < 1)
+    im = digits(); out = np.zeros(len(s), np.float32); out[ok] = im[(y[ok] * 89).astype(int), ((np.clip(k[ok], 0, 6) + 1 + x[ok] * .999) * 60).astype(int)]; return out
+
 def srgb(*c): c = np.array(c) / 255.; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 STEEL, POLYMER, ALU, MAGS = srgb(55, 56, 58), srgb(43, 44, 46), srgb(34, 35, 38), srgb(47, 47, 49)
 def paint(name, p, ed, ao):
@@ -67,7 +75,9 @@ def paint(name, p, ed, ao):
     if name == 'light':
         chips = sst(.87, .90, noise(*(p * .8).T)) * sst(.6, .8, mid) * .6; c, r, k = coat(ALU, .40, (.42, .42, .43), .34, .50, chips); return c, r, .25 + .7 * k
     if name == 'magazine':
-        base = P.mag_coords(u, v)[1] * 0 + (v > 315.8) * 1.; rub = sst(.6, .85, noise(u * .4, v * .035, w * .4)) * .10 * (1 - base); c, r, k = coat(MAGS, .44, (.34, .34, .35), .32, .55, rub * sst(.4, .7, fine)); c2, r2, _ = coat(POLYMER, .58, (.075, .076, .08), .46, .5); b = base[:, None]; return c * (1 - b) + c2 * b, r * (1 - base) + r2 * base, (.4 + .55 * k) * (1 - base)
+        base = P.mag_coords(u, v)[1] * 0 + (v > 315.8) * 1.; rub = sst(.6, .85, noise(u * .4, v * .035, w * .4)) * .10 * (1 - base); c, r, k = coat(MAGS, .44, (.34, .34, .35), .32, .55, rub * sst(.4, .7, fine)); c2, r2, _ = coat(POLYMER, .58, (.075, .076, .08), .46, .5); b = base[:, None]; c = c * (1 - b) + c2 * b; r = r * (1 - base) + r2 * base; m = (.4 + .55 * k) * (1 - base)
+        s, t = P.mag_coords(u, v); n = numbers(s, t, w) * (.80 + .2 * mid); c = c * (1 - n[:, None]) + srgb(214, 214, 206) * n[:, None]; r = r * (1 - n) + .6 * n; m = m * (1 - n); deep = sst(26.5, 23, s) * (np.sqrt((t - P.slot(np.rint((t - P.slot(0)) / P.PITCH))) ** 2 + (w - P.HOLE_W) ** 2) < 4.8); c = c * (1 - .85 * deep)[:, None]; return c, r, m
+    if name == 'follower': c, r, _ = coat(srgb(206, 84, 24), .52, (.75, .28, .09), .42, .3); return c, r, 0 * one
     if name == 'cartridge':
         t = u > 36.1; tarn = fbm(p, .22)[:, None]; brass = np.array([.72, .50, .20]) * (.72 + .5 * tarn); cop = np.array([.70, .34, .20]) * (.75 + .45 * tarn); c = np.where(t[:, None], cop, brass); pr = (np.sqrt(v * v + w * w) < 4.4) & (u < 3); c[pr] = np.array([.62, .52, .36]); c = c * (1 - .5 * crease[:, None]); return c, .24 + .22 * smear + .1 * scr, one
     if name == 'reflector': return np.tile([.82, .81, .66], (N, 1)) * (.95 + .05 * fine)[:, None], .13 + .08 * mid, one

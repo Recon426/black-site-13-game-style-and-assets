@@ -1,5 +1,5 @@
 extends StaticBody3D
-## Ammo or medical pickup, collected with the interact key.
+## Loose rounds or medical pickup, collected with the interact key.
 
 enum Kind { AMMO, HEALTH }
 
@@ -8,7 +8,7 @@ enum Kind { AMMO, HEALTH }
 
 
 func get_prompt() -> String:
-	return "Take pistol ammo" if kind == Kind.AMMO else "Use medical kit"
+	return "Take loose pistol rounds" if kind == Kind.AMMO else "Use medical kit"
 
 
 func interact(player: Node) -> void:

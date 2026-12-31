@@ -8,7 +8,7 @@ const bytes=k=>{const s=atob(D.files[k]),u=new Uint8Array(s.length);for(let i=0;
 const touch=matchMedia('(pointer:coarse)').matches;
 // ---------------------------------------------------------------- settings from the Godot scripts
 const WALK=3,SPRINT=5.2,CROUCH=1.6,ACC=12,REACH=2.4,MAG=7,FIRE_DELAY=.22,SLIDE_LOCK=.032;
-const CUES={reload_tactical:[[.585,'reload_mag_out'],[1.48,'reload_mag_in']],reload_speed:[[.295,'reload_mag_out'],[.7,'reload_mag_in'],[.965,'reload_slide']],reload_slide_stop:[[.225,'reload_mag_out'],[.76,'reload_mag_in'],[1.155,'reload_slide']]};let empties=0;
+const CUES={reload_tactical:[[.585,'reload_mag_out'],[1.48,'reload_mag_in']],reload_speed:[[.295,'reload_mag_out'],[.7,'reload_mag_in'],[.965,'reload_slide']],reload_slide_stop:[[.225,'reload_mag_out'],[.76,'reload_mag_in'],[1.155,'reload_slide']],mag_check:[[.325,'reload_mag_out'],[2.3,'reload_mag_in']],load_round:[[.14,'load_round']]};let empties=0;
 let sens=.0022,vol=.9;
 // ---------------------------------------------------------------- renderer
 let R;try{R=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'})}catch(e){$('load').textContent='This browser has no WebGL, so the game cannot run here. Try Chrome, Edge or Firefox on a computer.';throw e}
@@ -56,34 +56,60 @@ function path(from,to){const s=nearFree(...cell(from.x,from.z)),g=nearFree(...ce
 let tasks=[],time=0;const after=(s,f)=>tasks.push({t:time+s,f});
 // ---------------------------------------------------------------- HUD
 let msgId=0;function message(t,s){const id=++msgId;$('msg').textContent=t;if(s)after(s,()=>{if(id===msgId)$('msg').textContent=''})}
-function hud(){$('hp').textContent='HEALTH  '+P.health;$('am').textContent=P.ammo+' / '+P.reserve;$('hp').style.color=P.health<=30?'#ff6a55':''}
+function hud(){$('hp').textContent='HEALTH  '+P.health;$('hp').style.color=P.health<=30?'#ff6a55':''}
 function hurtFlash(){const e=$('dmg');e.style.transition='none';e.style.opacity=.5;e.offsetWidth;e.style.transition='opacity .5s';e.style.opacity=0}
 // ---------------------------------------------------------------- player
-const P={pos:V(),vel:V(),yaw:0,pitch:0,health:100,ammo:MAG,reserve:14,dead:false,crouch:false,eye:1.65,roll:0,canFire:true,reloading:false,step:0};
+const P={pos:V(),vel:V(),yaw:0,pitch:0,health:100,mag:MAG-1,chambered:true,spares:[MAG,MAG],loose:0,shown:[MAG-1,MAG],dead:false,crouch:false,eye:1.65,roll:0,canFire:true,busy:false,loading:false,step:0};
 const keys={},stick={x:0,y:0};let clip='',clipEnd=0;
 const spot=new T.SpotLight(new T.Color(1,.95,.85),45,24,27*Math.PI/180,.5,1.2);spot.position.set(.05,-.1,-.15);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0015;spot.shadow.normalBias=.02;spot.shadow.camera.near=.3;cam.add(spot);cam.add(spot.target);spot.target.position.set(-.05,-.03,-5);
 const flash=new T.PointLight(new T.Color(1,.75,.4),0,7,1.3);S.add(flash);
-let sprite,holes=[];
+const SPILL=.12,vSpill=new T.PointLight(new T.Color(1,.93,.8),0,1.2,1.5);vSpill.position.set(.10,.06,-.02);VS.add(vSpill);let sprite,holes=[];
 function playArms(n,blend,once){const a=arms.act[n];if(arms.cur&&arms.cur!==a&&blend){a.reset().play();arms.cur.crossFadeTo(a,blend,false)}else{arms.mix.stopAllAction();a.reset().play()}a.setLoop(once?T.LoopOnce:T.LoopRepeat);a.clampWhenFinished=true;arms.cur=a;clip=n;clipEnd=once?time+a.getClip().duration:0}
-function fire(){if(!P.canFire||P.reloading||P.dead)return;if(P.ammo<=0){sound('dry_fire',{d:-4});if(P.reserve<=0)message('Out of ammo',1.5);return}P.canFire=false;P.ammo--;P.locked=!P.ammo;sound(pick(['m1911_shot_01','m1911_shot_02','m1911_shot_05']),{d:-4,rate:rnd(.96,1.04)});P.pitch=Math.min(1.45,P.pitch+.018);hud();playArms('fire',0,true);
+// The pistol follows scripts/player.gd: a chamber, separate magazines, loose rounds, and a striker that falls once each time the slide moves.
+const run=g=>{const n=()=>{const r=g.next();if(!r.done)after(r.value,n)};n()},len=c=>arms.act[c].getClip().duration;let cueId=0;
+function*whole(c,blend){playArms(c,blend,true);const id=++cueId;for(const[t,n]of CUES[c]||[])after(t,()=>{if(id===cueId&&!P.dead)sound(n,{d:-4})});yield len(c)}
+const fullest=max=>{let b=-1;P.spares.forEach((n,i)=>{if(n<=max&&(b<0||n>P.spares[b]))b=i});return b};
+function closeSlide(){P.locked=false;P.striker=true;if(P.mag>0){P.mag--;P.chambered=true}P.shown[0]=P.mag}
+function*rack(){playArms('rack',.08,true);const id=++cueId;after(.53,()=>{if(id===cueId&&!P.dead)sound('reload_slide',{d:-4})});yield .53;if(P.dead)return;closeSlide();yield len('rack')-.53}
+function reload(){if(P.loading)P.stop=true;if(P.dead||P.busy)return;run(function*(){
+  if(!P.chambered&&P.mag>0){P.busy=true;yield*rack();P.busy=false;return}
+  const b=fullest(MAG);if(b<0||(P.spares[b]<=P.mag&&!P.locked))return;P.busy=true;const fresh=P.spares.splice(b,1)[0];P.shown=[P.mag,fresh];
+  if(P.locked){const c=empties++%2?'reload_slide_stop':'reload_speed';after(DROP[c],()=>{if(!P.dead)dropMag(P.mag)});yield*whole(c,.08);if(P.dead)return;P.mag=fresh;closeSlide()}
+  else{yield*whole('reload_tactical',.08);if(P.dead)return;P.spares.push(P.mag);P.mag=fresh}
+  P.shown[0]=P.mag;playArms('idle',0,false);if(!P.chambered&&P.mag>0)yield*rack();P.busy=false}())}
+function checkMag(){if(P.loading)P.stop=true;if(P.dead||P.busy)return;run(function*(){P.busy=P.looking=true;P.shown[0]=P.mag;yield*whole('mag_check',.08);P.busy=P.looking=false}())}
+function loadRounds(){if(P.loading)P.stop=true;if(P.dead||P.busy||P.loose<=0)return;let k=fullest(MAG-1),own=k<0;if(own&&P.mag>=MAG)return;run(function*(){
+  P.busy=P.loading=true;P.stop=false;const show=()=>P.shown=[own?-1:P.mag,own?P.mag:P.spares[k]];if(own)sound('reload_mag_out',{d:-4});show();yield*whole('load_in',.08);
+  while(!P.dead&&!P.stop&&P.loose>0){
+    if(P.shown[1]===MAG){k=own?-1:fullest(MAG-1);if(own||(k<0&&P.mag>=MAG))break;own=k<0;playArms('load_next',0,true);yield .47;show();yield len('load_next')-.47;continue}
+    yield*whole('load_round',0);if(P.dead)return;P.loose--;const n=++P.shown[1];if(own)P.mag=n;else P.spares[k]=n}
+  if(P.dead)return;P.loading=false;playArms('load_out',0,true);yield len('load_out');if(P.dead)return;if(own)sound('reload_mag_in',{d:-4});P.shown[0]=P.mag;P.busy=false}())}
+// ---- magazines on the floor
+const DROP={reload_speed:.3,reload_slide_stop:.24},floorMags=[],onBone=new T.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)).setPosition(0,.023055,.10653);
+function dropMag(n){const o=lib['assets/player/pistol/duty_pistol/duty_pistol_magazine.glb'].scene.clone();o.traverse(x=>{const q=/^Round(\d)/.exec(x.name);if(q&&+q[1]>n)x.visible=false});cam.updateMatrixWorld();arms.mags[0].body.matrixWorld.clone().premultiply(cam.matrixWorld).multiply(onBone).decompose(o.position,o.quaternion,o.scale);o.scale.setScalar(1);S.add(o);P.shown[0]=-1;
+  floorMags.push({obj:o,n,v:V(P.vel.x*.6,-.4,P.vel.z*.6),down:0,flat:new T.Quaternion().setFromEuler(new T.Euler(0,Math.random()*6.28,Math.PI/2,'YXZ')),prompt:()=>'Pick up magazine',use(){P.spares.push(this.n);sound('loose_rounds',{d:-4});floorMags.splice(floorMags.indexOf(this),1);o.removeFromParent()}})}
+function updateMags(dt){for(const m of floorMags){const p=m.obj.position;if(!m.down){m.v.y-=9.8*dt;p.addScaledVector(m.v,dt);resolve(p,.05,.2);m.obj.rotateX(1.5*dt);if(p.y<.05){m.down=1e-3;sound('a_metal_03',{at:p.clone(),d:-6})}}else if(m.down<1){m.down=Math.min(1,m.down+dt*6);m.obj.quaternion.slerp(m.flat,m.down);p.y+=(.0145-p.y)*m.down}}}
+// the rounds left in both magazines, and the slide held open: set after every animation step
+function finishPose(){if(P.locked&&!DROP[clip])arms.slide.position.y=Math.min(arms.slide.position.y,arms.slideRest-SLIDE_LOCK);
+  arms.mags.forEach((m,i)=>{const n=P.shown[i];m.body.scale.setScalar(n<0?1e-4:1);m.rounds.forEach((r,k)=>r.scale.setScalar(k<n?1:1e-4));m.follower.position.set(m.rest.x,m.rest.y-.002817*Math.max(n,0),m.rest.z-.009391*Math.max(n,0))})}
+function fire(){if(P.loading)P.stop=true;if(!P.canFire||P.busy||P.dead)return;if(!P.chambered){playArms('dry',0,true);if(P.striker&&!P.locked){P.striker=false;sound('dry_fire',{d:-4})}return}P.canFire=false;if(P.mag>0)P.mag--;else{P.chambered=false;P.locked=true}P.shown[0]=P.mag;sound(pick(['m1911_shot_01','m1911_shot_02','m1911_shot_05']),{d:-4,rate:rnd(.96,1.04)});P.pitch=Math.min(1.45,P.pitch+.018);playArms('fire',0,true);
   sprite.visible=true;sprite.material.rotation=Math.random()*6.28;vFlash.intensity=.8;flash.intensity=9;after(.05,()=>{sprite.visible=false;vFlash.intensity=0;flash.intensity=0});
   const d=V(0,0,-1).applyQuaternion(cam.quaternion),o=cam.position,w=rayWorld(o,d,60);let best=w?w.t:60,g=null;for(const q of ghouls){if(q.state==='DEAD')continue;const t=q.ray(o,d);if(t!==null&&t<best){best=t;g=q}}
   const pt=o.clone().addScaledVector(d,best);if(g)g.hit(pt.y-g.pos.y>1.5?100:34,pt);else if(w&&w.box.tag!=='pickup')hole(pt,w);noise(P.pos,30);after(FIRE_DELAY,()=>P.canFire=true)}
 function hole(pt,w){const m=new T.Mesh(holeGeo,holeMat);m.position.copy(pt).addScaledVector(w.n,.004);m.quaternion.setFromUnitVectors(V(0,0,1),w.n);m.rotateZ(Math.random()*6.28);(w.box.tag==='door'?door.obj:S).attach(m);holes.push(m);if(holes.length>30)holes.shift().removeFromParent()}
 const holeGeo=new T.PlaneGeometry(.09,.09);let holeMat;
-function reload(){if(P.dead||P.reloading||P.ammo===MAG||P.reserve<=0)return;P.reloading=true;const c=P.ammo?'reload_tactical':empties++%2?'reload_slide_stop':'reload_speed';playArms(c,.08,true);for(const[t,n]of CUES[c])after(t,()=>{if(!P.dead)sound(n,{d:-4})});after(arms.act[c].getClip().duration,()=>{P.reloading=false;if(P.dead)return;P.locked=false;playArms('idle',0,false);const n=Math.min(MAG-P.ammo,P.reserve);P.ammo+=n;P.reserve-=n;hud()})}
 function light(){if(P.dead)return;spot.visible=!spot.visible;sound('flashlight_click_1',{d:-8})}
 function damage(n){if(P.dead)return;P.health=Math.max(0,P.health-n);sound('owlish_gasp1',{d:-8});hurtFlash();hud();if(!P.health){P.dead=true;arms.root.visible=false;$('prompt').textContent='';message('YOU DIED\n'+(touch?'Tap RELOAD':'Press R')+' to restart',0)}}
 function noise(at,r){for(const g of ghouls)g.hear(at,r)}
-function target(){const d=V(0,0,-1).applyQuaternion(cam.quaternion),h=rayWorld(cam.position,d,REACH,true);return !h?null:h.box.tag==='door'?door:h.box.tag==='pickup'?h.box.ref:null}
+function target(){const d=V(0,0,-1).applyQuaternion(cam.quaternion),h=rayWorld(cam.position,d,REACH,true);if(h?.box.tag==='door')return door;if(h?.box.tag==='pickup')return h.box.ref;const at=cam.position.clone().addScaledVector(d,h?h.t:REACH);return floorMags.find(m=>m.obj.position.distanceTo(at)<.35)||null}
 function interact(){if(P.dead)return;const t=target();if(t)t.use()}
 function player(dt){let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stick.y,l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}if(P.dead)ix=iz=0;const run=keys.ShiftLeft||keys.ShiftRight||Math.hypot(stick.x,stick.y)>.97;
-  P.crouch=!!keys.KeyC&&!P.dead;const sp=P.crouch?CROUCH:run?SPRINT:WALK,s=Math.sin(P.yaw),c=Math.cos(P.yaw);P.vel.x=toward(P.vel.x,(ix*c+iz*s)*sp,ACC*sp*dt);P.vel.z=toward(P.vel.z,(-ix*s+iz*c)*sp,ACC*sp*dt);const ox=P.pos.x,oz=P.pos.z;P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
+  P.crouch=!!keys.KeyC&&!P.dead;if(P.loading&&run)P.stop=true;const sp=P.crouch?CROUCH:run&&!P.loading?SPRINT:WALK,s=Math.sin(P.yaw),c=Math.cos(P.yaw);P.vel.x=toward(P.vel.x,(ix*c+iz*s)*sp,ACC*sp*dt);P.vel.z=toward(P.vel.z,(-ix*s+iz*c)*sp,ACC*sp*dt);const ox=P.pos.x,oz=P.pos.z;P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
   if(!P.dead)for(const g of ghouls){if(g.state==='DEAD')continue;const dx=P.pos.x-g.pos.x,dz=P.pos.z-g.pos.z,q=Math.hypot(dx,dz)||1e-3;if(q<.67){P.pos.x=g.pos.x+dx/q*.67;P.pos.z=g.pos.z+dz/q*.67}}
-  resolve(P.pos,.35,P.crouch?1.1:1.8);const mv=Math.hypot(P.pos.x-ox,P.pos.z-oz);P.speed=mv/dt;P.step+=mv;if(P.step>1.7){P.step=0;sound('owlish_hard_footstep'+(1+(Math.random()*4|0)),{d:P.crouch?-22:-12,rate:rnd(.92,1.08)});if(run&&!P.crouch)noise(P.pos,9)}
+  resolve(P.pos,.35,P.crouch?1.1:1.8);const mv=Math.hypot(P.pos.x-ox,P.pos.z-oz);P.speed=mv/dt;P.step+=mv;if(P.step>1.7){P.step=0;sound('owlish_hard_footstep'+(1+(Math.random()*4|0)),{d:P.crouch?-22:-12,rate:rnd(.92,1.08)});if(run&&!P.crouch&&!P.loading)noise(P.pos,9)}
   const eye=P.dead?.25:P.crouch?.95:1.65;P.eye+=(eye-P.eye)*Math.min(1,dt*(P.dead?5:10));P.roll+=((P.dead?1.2:0)-P.roll)*Math.min(1,dt*5);
   cam.position.set(P.pos.x,P.eye,P.pos.z);cam.rotation.set(P.pitch,P.yaw,P.roll);cam.updateMatrixWorld(true);
-  if(time>=clipEnd){const n=P.speed>WALK+.5?'sprint':P.speed>.4?'walk':'idle';if(clip!==n)playArms(n,.18,false)}
+  if(!P.busy&&time>=clipEnd){const n=P.speed>WALK+.5?'sprint':P.speed>.4?'walk':'idle';if(clip!==n)playArms(n,.18,false)}
   const t=P.dead?null:target();$('prompt').textContent=t?(touch?'':'[E] ')+t.prompt():''}
 // ---------------------------------------------------------------- door
 class Door{constructor(o,m){this.obj=o;this.box=new Box(m,[.98,2.16,.12],'door');boxes.push(this.box);this.off=new T.Matrix4().makeTranslation(.49,1.08,0);this.reset()}
@@ -96,8 +122,8 @@ class Door{constructor(o,m){this.obj=o;this.box=new Box(m,[.98,2.16,.12],'door')
   swing(a,s){this.open=a!==0;this.box.on=false;this.an={from:this.obj.rotation.y,to:a,t:0,s}}
   update(dt){const a=this.an;if(!a)return;a.t=Math.min(1,a.t+dt/a.s);this.obj.rotation.y=a.from+(a.to-a.from)*(.5-.5*Math.cos(Math.PI*a.t));if(a.t>=1){this.an=null;this.sync();this.box.on=true}}}
 class Pickup{constructor(o,b,kind,amount){this.obj=o;this.kind=kind;this.amount=amount;this.box=b;b.tag='pickup';b.ref=this}reset(){this.gone=false;this.obj.visible=true}
-  prompt(){return this.kind?(P.health>=100?'Medical kit (health is full)':'Use medical kit'):'Take pistol ammo'}
-  use(){if(this.kind){if(P.health>=100)return;P.health=Math.min(100,P.health+this.amount)}else{P.reserve+=this.amount;sound('load_round',{d:-4})}hud();this.gone=true;this.obj.visible=false}}
+  prompt(){return this.kind?(P.health>=100?'Medical kit (health is full)':'Use medical kit'):'Take loose pistol rounds'}
+  use(){if(this.kind){if(P.health>=100)return;P.health=Math.min(100,P.health+this.amount)}else{P.loose+=this.amount;sound('loose_rounds',{d:-4});if(!P.hint){P.hint=true;message('Loose rounds. '+(touch?'Tap LOAD':'Press T')+' to load them into your magazines',5)}}hud();this.gone=true;this.obj.visible=false}}
 // ---------------------------------------------------------------- ghoul
 const GROWL=['zombie_1','zombie_3','zombie_5','zombie_8'];
 class Ghoul{constructor(o,g){this.obj=o;this.home=o.position.clone();this.homeYaw=new T.Euler().setFromQuaternion(o.quaternion,'YXZ').y;this.mix=new T.AnimationMixer(g.scene);this.act={};for(const c of g.animations)this.act[c.name]=this.mix.clipAction(c);this.pos=o.position;this.vel=V();this.goal=V();this.reset()}
@@ -135,20 +161,20 @@ async function build(){const names=Object.keys(D.map);let n=0;const GL=new GLTFL
     else if(n.type==='Decal'){const c=n.modulate||[1,1,1],q=new T.Mesh(new T.PlaneGeometry(n.size[0],n.size[2]).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:texs[n.texture_albedo],color:new T.Color(...c.slice(0,3)),normalMap:texs[n.texture_normal],roughnessMap:texs[n.texture_orm],roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));q.position.y=.012;q.receiveShadow=true;o.add(q);S.add(o)}
     else if(n.type==='CollisionShape3D'&&n.shape.size)boxes.push(new Box(m,n.shape.size));
     if(!special)for(const k of n.kids)go(k,o,m)})(D.scene,S,new T.Matrix4());
-  const g=lib['assets/player/arms/fps_hands.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');arms.slide=g.scene.getObjectByName('slide');arms.slideRest=arms.slide.position.y;
+  const g=lib['assets/player/arms/fps_hands.glb'];arms={root:g.scene,mix:new T.AnimationMixer(g.scene),act:{}};VS.add(g.scene);g.scene.traverse(x=>x.frustumCulled=false);for(const c of g.animations)arms.act[c.name]=arms.mix.clipAction(c);arms.muzzle=g.scene.getObjectByName('muzzle');arms.slide=g.scene.getObjectByName('slide');arms.slideRest=arms.slide.position.y;arms.mags=['',2].map(k=>{const q=k?'_2':'',f=g.scene.getObjectByName('follower'+q);return{body:g.scene.getObjectByName('magazine'+k),rounds:Array.from({length:MAG},(_,i)=>g.scene.getObjectByName('round'+(i+1)+q)),follower:f,rest:f.position.clone()}});
   const mt=texs['assets/vfx/particles/muzzle_01.png'];sprite=new T.Sprite(new T.SpriteMaterial({map:mt,color:new T.Color(1,.8,.5),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sprite.scale.setScalar(.2);sprite.visible=false;VS.add(sprite);
   {const b='assets/decals/bullet/bullet_hole';holeMat=new T.MeshStandardMaterial({map:texs[b+'.png'],normalMap:texs[b+'_normal.png'],roughnessMap:texs[b+'_orm.png'],roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})};
   const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(90,6,4,1)');gr.addColorStop(1,'rgba(60,2,2,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);puffMat=new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false});
   const on=spot.visible;spot.visible=false;S.environment=pm.fromScene(S,0,.1,40,{position:new T.Vector3(0,1.5,-7)}).texture;spot.visible=on;S.environmentIntensity=.8;      // what metal and wet surfaces reflect: the corridor itself
   door.sync();bakeNav();reset()}
-function reset(){tasks=[];P.pos.copy(start);P.vel.set(0,0,0);Object.assign(P,{yaw:0,pitch:0,health:100,ammo:MAG,reserve:14,dead:false,eye:1.65,roll:0,canFire:true,reloading:false,locked:false,step:0,speed:0});spot.visible=true;arms.root.visible=true;sprite.visible=false;vFlash.intensity=flash.intensity=0;door.reset();for(const g of ghouls)g.reset();for(const p of pickups)p.reset();for(const h of holes)h.removeFromParent();holes=[];arms.cur=null;playArms('draw',0,true);hud();
-  message(touch?'Left side: move (push far to sprint)   Right side: look':'WASD move   Shift sprint   C crouch   F flashlight\nLeft mouse fire   R reload   E interact   Esc menu',9)}
+function reset(){tasks=[];P.pos.copy(start);P.vel.set(0,0,0);Object.assign(P,{yaw:0,pitch:0,health:100,mag:MAG-1,chambered:true,striker:true,spares:[MAG,MAG],loose:0,shown:[MAG-1,MAG],hint:false,tilt:0,dead:false,eye:1.65,roll:0,canFire:true,busy:false,loading:false,looking:false,stop:false,locked:false,step:0,speed:0});spot.visible=true;arms.root.visible=true;sprite.visible=false;vFlash.intensity=flash.intensity=0;door.reset();for(const g of ghouls)g.reset();for(const p of pickups)p.reset();for(const h of holes)h.removeFromParent();holes=[];for(const m of floorMags)m.obj.removeFromParent();floorMags.length=0;cueId++;arms.cur=null;playArms('draw',0,true);hud();
+  message(touch?'Left side: move (push far to sprint)   Right side: look':'WASD move   Shift sprint   C crouch   F flashlight\nLeft mouse fire   R reload   Q look at magazine   T load loose rounds\nE interact   Esc menu',12)}
 // ---------------------------------------------------------------- loop
 let bright=.5;const _m=V();
-function step(dt){time+=dt;for(const t of tasks.filter(t=>t.t<=time)){const i=tasks.indexOf(t);if(i<0)continue;tasks.splice(i,1);t.f()}player(dt);door.update(dt);for(const g of ghouls){g.update(dt);g.mix.update(dt)}
+function step(dt){time+=dt;for(const t of tasks.filter(t=>t.t<=time)){const i=tasks.indexOf(t);if(i<0)continue;tasks.splice(i,1);t.f()}player(dt);door.update(dt);updateMags(dt);for(const g of ghouls){g.update(dt);g.mix.update(dt)}
   for(const q of lamps){if(!q.fl)continue;if((q.t-=dt)>0)continue;if(q.n<=0)q.n=(2+(Math.random()*4|0))*2;q.n--;q.l.intensity=q.n%2?q.e*rnd(0,.25):q.e;q.t=q.n>0?rnd(.03,.12):rnd(.6,4)}
   for(let i=puffs.length;i--;){const s=puffs[i],u=s.userData;u.t+=dt;s.position.addScaledVector(u.v,dt);u.v.y-=2*dt;s.scale.setScalar(.08+u.t*.5);s.material.opacity=1-u.t/.4;if(u.t>.4){s.removeFromParent();s.material.dispose();puffs.splice(i,1)}}
-  arms.mix.update(dt);if(P.locked&&!P.reloading)arms.slide.position.y=arms.slideRest-SLIDE_LOCK;arms.root.updateMatrixWorld(true);arms.muzzle.getWorldPosition(_m);sprite.position.copy(_m);vFlash.position.copy(_m);flash.position.copy(_m).applyMatrix4(cam.matrixWorld);
+  arms.mix.update(dt);finishPose();P.tilt+=((P.loading?1:0)-P.tilt)*Math.min(1,dt*7);spot.target.position.y=-.03-2.7*P.tilt;vSpill.intensity+=((P.looking&&spot.visible?SPILL:0)-vSpill.intensity)*Math.min(1,dt*8);arms.root.updateMatrixWorld(true);arms.muzzle.getWorldPosition(_m);sprite.position.copy(_m);vFlash.position.copy(_m);flash.position.copy(_m).applyMatrix4(cam.matrixWorld);
   let b=.12;const col=_a.set(.1,.11,.12);for(const q of lamps){const d=q.l.position.distanceTo(cam.position);if(d<q.l.distance){const k=q.l.intensity/6*(1-(d/q.l.distance)**2);b+=k;col.x+=q.l.color.r*k;col.y+=q.l.color.g*k;col.z+=q.l.color.b*k}}bright+=(b-bright)*Math.min(1,dt*18);const mx=Math.max(col.x,col.y,col.z);vKey.color.setRGB(col.x/mx,col.y/mx,col.z/mx);vKey.intensity=bright*.9;vHemi.intensity=.06+bright*.25;VS.environmentIntensity=.04+bright*.16}
 function draw(){R.clear();R.render(S,cam);R.clearDepth();R.render(VS,vcam);listener()}
 let state='menu',last=0,slow=0,fc=0,ft=0;
@@ -166,13 +192,13 @@ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>
 document.addEventListener('mousemove',e=>{if(state!=='play'||P.dead||!(locked||(free&&e.buttons&2)))return;look(e.movementX,e.movementY,sens)});
 function look(x,y,s){P.yaw-=x*s;P.pitch=clamp(P.pitch-y*s,-1.45,1.45)}
 canvas.addEventListener('mousedown',e=>{if(state==='play'&&e.button===0&&!touch)fire()});document.addEventListener('contextmenu',e=>e.preventDefault());
-const press=c=>{if(c==='KeyR')P.dead?reset():reload();if(c==='KeyF')light();if(c==='KeyE')interact()};
+const press=c=>{if(c==='KeyR')P.dead?reset():reload();if(c==='KeyQ')checkMag();if(c==='KeyT')loadRounds();if(c==='KeyF')light();if(c==='KeyE')interact()};
 addEventListener('keydown',e=>{if(state!=='play')return;if(e.code==='Escape'){if(document.exitPointerLock&&locked)document.exitPointerLock();else pause();return}if(/^(Arrow|Space|Tab)/.test(e.code))e.preventDefault();if(e.ctrlKey||e.metaKey)return;if(!e.repeat)press(e.code);keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
 $('sens').oninput=e=>sens=.0022*e.target.value;$('vol').oninput=e=>{vol=+e.target.value;if(master)master.gain.value=vol};
 if(touch){document.body.classList.add('touch');let mv=null,lk=null;const pad=$('pad'),nub=$('nub');
   canvas.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.clientX<innerWidth*.45&&!mv){mv={id:t.identifier,x:t.clientX,y:t.clientY};pad.style.cssText=`display:block;left:${t.clientX-55}px;top:${t.clientY-55}px`}else if(!lk)lk={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:false});
   canvas.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(mv?.id===t.identifier){let x=(t.clientX-mv.x)/55,y=(t.clientY-mv.y)/55;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;nub.style.transform=`translate(${x*35}px,${y*35}px)`}if(lk?.id===t.identifier&&state==='play'&&!P.dead){look(t.clientX-lk.x,t.clientY-lk.y,sens*2.4);lk.x=t.clientX;lk.y=t.clientY}}},{passive:false});
   const end=e=>{for(const t of e.changedTouches){if(mv?.id===t.identifier){mv=null;stick.x=stick.y=0;pad.style.display='none'}if(lk?.id===t.identifier)lk=null}};canvas.addEventListener('touchend',end);canvas.addEventListener('touchcancel',end);
-  const B=(id,f)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();if(state==='play')f()},{passive:false});B('bFire',fire);B('bRel',()=>press('KeyR'));B('bLit',light);B('bUse',interact);B('bCr',()=>{keys.KeyC=!keys.KeyC;$('bCr').classList.toggle('sel',keys.KeyC)});B('bMenu',pause)}
-window.BS13={P,keys,step,draw,reset,press,fire,get door(){return door},get ghouls(){return ghouls},get pickups(){return pickups},boxes,path,cam,setState:s=>state=s,lamps,info:()=>R.info.render};
+  const B=(id,f)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();if(state==='play')f()},{passive:false});B('bFire',fire);B('bRel',()=>press('KeyR'));B('bChk',checkMag);B('bLoad',loadRounds);B('bLit',light);B('bUse',interact);B('bCr',()=>{keys.KeyC=!keys.KeyC;$('bCr').classList.toggle('sel',keys.KeyC)});B('bMenu',pause)}
+window.BS13={P,floorMags,checkMag,loadRounds,reload,arms:()=>arms,interact,target,keys,step,draw,reset,press,fire,get door(){return door},get ghouls(){return ghouls},get pickups(){return pickups},boxes,path,cam,setState:s=>state=s,lamps,info:()=>R.info.render};
 build().then(()=>{step(.6);draw();$('load').textContent='';$('start').hidden=false;window.READY=true;requestAnimationFrame(frame)}).catch(e=>{$('load').textContent='Could not start: '+e.message;console.error(e)});

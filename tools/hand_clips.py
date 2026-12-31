@@ -61,7 +61,7 @@ def reload_tactical(f):
 def reload_empty(f, k):
     t = f / 30; w, h, o = reload_pose(t, k); d = max(0, t - k['drop']); fall = min(1.6, 6.5 * d * d + .25 * d)
     old = w @ SL((0, 0, -fall)) @ T4(MB) @ R4((1, 0, 0), -min(40, 90 * max(0, d - .12))) @ T4(-MB)
-    return dict(o, empty=True, mag=old, mag2=None if t < .20 else (w if t >= k['in'] else h), slide=one([(0, SLIDE_LOCK), (k['snap'], SLIDE_LOCK), (k['snap'] + .05, 0)], t))
+    return dict(o, mag=old, mag2=None if t < .20 else (w if t >= k['in'] else h), slide=one([(0, SLIDE_LOCK), (k['snap'], SLIDE_LOCK), (k['snap'] + .05, 0)], t))
 Q, QR = np.array([.045, -.065, .092]), np.array([40, 22, 42])
 SPEED = dict(drop=.30, snap=.96, **{'in': .82},
     gun=[(0, z3), (.10, (.006, -.01, .015)), (.33, Q), (.62, Q + (0, 0, .006)), (.78, Q + (0, 0, .002)), (.86, Q + (-.004, 0, .014)), (.98, Q * .55), (1.14, z3), (1.4, z3)],
@@ -77,5 +77,56 @@ STOP = dict(drop=.24, snap=1.14, **{'in': .88},
     tip=[(.28, 30), (.68, 7), (.79, 0), (1, 0)], away=[(0, 0), (.02, 0), (.24, 1), (.97, 1), (1.24, 0)], push=[(.86, 0), (.96, .012), (1.06, .018)],
     open=[(0, 0), (.07, .75), (.16, .5), (.28, 0), (.88, 0), (1.02, .6), (1.24, 0)], thumb=[(.98, 0), (1.10, 1), (1.18, 1), (1.32, 0)], finger=[(0, 0), (.12, 1), (1.2, 1), (1.4, 0)])
 
-for name, n, fn in [('idle', 90, idle), ('walk', 30, walk), ('sprint', 20, sprint), ('draw', 16, draw), ('fire', 10, fire), ('reload_tactical', 88, reload_tactical), ('reload_speed', 42, lambda f: reload_empty(f, SPEED)), ('reload_slide_stop', 51, lambda f: reload_empty(f, STOP))]:
+
+# 4. Looking at the magazine: it comes out, turns its numbered back to the eyes, and goes in again.
+X_ = np.array([1., 0, 0]); BK = unit(np.cross(AX, X_)); BK = BK if BK[1] < 0 else -BK                       # towards the back of the magazine
+on_mag = lambda s: wp(PS_.MAG_O[0] + s * math.cos(PS_.MAG_T) + PS_.slot(0) * math.sin(PS_.MAG_T), PS_.MAG_O[1] + PS_.slot(0) * math.cos(PS_.MAG_T) - s * math.sin(PS_.MAG_T))
+aim = lambda up, front, at: (lambda R: T4(at) @ np.block([[R, np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]]) @ T4(-MB))(_frame(up, front) @ _frame(AX, -BK).T)      # places a magazine by its axis and its front
+CHK = dict(
+    gun=[(0, z3), (.10, (.006, -.01, .015)), (.32, Q), (.50, Q + (0, 0, .004)), (.86, (.095, -.050, -.020)), (1.95, (.095, -.050, -.024)), (2.22, Q), (2.42, Q + (0, 0, 0)), (2.50, Q + (-.004, 0, .014)), (2.66, Q * .5), (2.90, z3), (3.2, z3)],
+    rot=[(0, z3), (.10, (6, 4, 6)), (.32, QR), (.50, QR), (.86, (22, 16, 22)), (1.95, (22, 16, 21)), (2.22, QR), (2.42, QR + (2, 2, 1)), (2.50, QR + (5, 2, -2)), (2.66, QR * .5), (2.90, z3), (3.2, z3)],
+    out=[(.34, 0), (.42, .035), (.56, .125), (2.18, .125), (2.30, .070), (2.42, 0)], show=[(.50, 0), (.90, 1), (1.84, 1), (2.22, 0)],
+    away=[(0, 0), (.02, 0), (.28, 1), (2.56, 1), (2.84, 0)], push=[(2.40, 0), (2.50, .012), (2.62, .018)], open=[(0, 0), (.07, .75), (.18, .5), (.28, 0), (2.44, 0), (2.62, .6), (2.84, 0)], finger=[(0, 0), (.12, 1), (2.6, 1), (2.86, 0)])
+def smooth(v): v = float(np.clip(v, 0, 1)); return v * v * (3 - 2 * v)
+def mag_check(f):
+    t = f / 30; k = CHK; w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); a = t * 2.6
+    face = aim((-.07, -.16, .98), (-.03, .98, .16), (-.010 + .001 * math.sin(a), .165, -.100 + .0015 * math.sin(a * 1.3)))
+    m = mix(w @ SL((0, 0, -one(k['out'], t))), face, one(k['show'], t)); u = one(k['away'], t); op = one(k['open'], t); grab = m @ SL((0, 0, -one(k['push'], t))) @ GM
+    return dict(w=w, mag=m, hl=T4(w[:3, :3] @ np.array([-.030, .004, -.012]) * 4 * u * (1 - u)) @ mix(w @ GS, grab, u), pl=blend((PS, (1 - u) * (1 - op)), (PM, u * (1 - op)), (OPENP, op + 1e-6)), pr={**PR, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]})
+
+# 5. Pressing loose rounds into a magazine, after the owner's own recording: left hand wrapped round it with the open end up and its front to
+# the right; the right thumb lays a round on top, presses it down and slides it back under the feed lips.
+LOADM = aim((.06, -.60, .80), (1, .10, .02), (-.022, .262, -.176)); HOLST = tf(WP + (.12, -.16, -.42), WR + (-55, 0, -10)); BELT = T4((-.16, -.10, -.34)); POCKET = T4((.13, -.12, -.26))
+SEATED = LOADM @ GN; RELAX = {g: [a + (b - a) * .5 for a, b in zip(PN[g], OPENP[g])] for g in FING}
+def loading(t, press=0): return T4((.0015 * math.sin(t * 5), 0, .001 * math.sin(t * 7))) @ LOADM @ T4(AX * -.005 * press)
+def load_in(f):
+    t = f / 30; d = smooth(t / .42); w = mix(tf(WP, WR), HOLST, d); u = smooth(t / .22); r = smooth((t - .34) / .46); m = mix(BELT @ LOADM, loading(0), r)
+    hl = mix(w @ GS, BELT @ LOADM @ GW, smooth(t / .36)) if t < .36 else m @ GW; k = smooth((t - .44) / .2)
+    return dict(w=w, hl=hl, pl=blend((PS, 1 - u), (OPENP, u * (1 - r) + 1e-6), (PW, u * r)), mag2=m if t >= .34 else None, hr=mix(w @ GR, POCKET @ SEATED, k), pr=blend((PR, 1 - k), (PN, k + 1e-6)))
+LR = dict(off=[(.30, -BK * .030 + AX * .013), (.36, -BK * .027 + AX * .010), (.50, -BK * .022 + AX * .0015), (.74, z3), (1, z3)], tilt=[(.30, 16), (.40, 12), (.52, 2), (.60, 0)])
+def load_round(f):
+    t = f / 30; press = one([(.34, 0), (.50, 1), (.74, .7), (.84, 0)], t); m = loading(0, press); o = curve(LR['off'], t)
+    r = T4(o) @ about(on_mag(-4), X_, one(LR['tilt'], t)); lag = -BK * .009 * smooth((t - .52) / .2)                       # the thumb finishes the push, so the hand stops short
+    came = smooth(t / .30); hand = mix(POCKET @ SEATED, m @ r @ GN, came) if t < .30 else m @ T4(lag) @ r @ GN; gone = smooth((t - .78) / .20)
+    if gone > 0: hand = T4(np.array([0, -.01, .03]) * 4 * gone * (1 - gone)) @ mix(m @ T4(lag) @ GN, POCKET @ SEATED, gone)
+    loose = mix(POCKET @ LOADM, m @ r, came) if t < .30 else m @ r; op = one([(.50, 0), (.72, 1), (.86, 1), (.98, 0)], t)
+    return dict(w=HOLST, hl=m @ GW, pl=PW, mag2=m, hr=hand, pr={g: [a + (b - a) * op * (0 if g == 'thumb' else 1) for a, b in zip(PN[g], RELAX[g])] for g in FING}, loose=loose, stack=one([(.36, 0), (.50, .95), (.60, 1), (1, 1)], t))
+def load_next(f):                                         # puts the full magazine away and brings up another; the game changes the count half way
+    t = f / 30; d = smooth(t / .38) if t < .45 else 1 - smooth((t - .50) / .38); m = mix(loading(0), BELT @ LOADM, d); return dict(w=HOLST, hl=m @ GW, pl=PW, mag2=m, hr=POCKET @ SEATED, pr=PN)
+def load_out(f):
+    t = f / 30; d = smooth(t / .36); m = mix(loading(0), BELT @ LOADM, d); w = mix(HOLST, tf(WP, WR), smooth((t - .24) / .46)); k = smooth(t / .22); b = smooth((t - .40) / .46)
+    return dict(w=w, hl=m @ GW if t < .40 else mix(BELT @ LOADM @ GW, w @ GS, b), pl=blend((PW, 1 - k), (OPENP, k * (1 - b) + 1e-6), (PS, b)), mag2=m if t < .38 else None, hr=mix(POCKET @ SEATED, w @ GR, k), pr=blend((PN, 1 - k), (PR, k + 1e-6)))
+
+# 6. Racking the slide over the top, after the first reference's fourth reload.
+KQ, KR = np.array([.040, -.030, .000]), np.array([26, 10, 6]); GO = about(wp(378, 82), (0, 0, 1), -20) @ GO
+RCK = dict(gun=[(0, z3), (.24, KQ), (.36, KQ), (.50, KQ + (.004, -.012, -.004)), (.56, KQ + (0, .008, .004)), (.68, KQ * .7), (.92, z3)], rot=[(0, z3), (.24, KR), (.50, KR + (2, 0, 1)), (.56, KR + (-3, 0, 0)), (.68, KR * .7), (.92, z3)],
+    on=[(0, 0), (.02, 0), (.29, 1), (.54, 1), (.90, 0)], slide=[(.35, 0), (.50, .037), (.525, .037), (.565, 0)], follow=[(.35, 0), (.50, .037), (.60, .075)], open=[(0, 0), (.08, .8), (.20, .6), (.31, 0), (.515, 0), (.57, .7), (.78, .5), (.92, 0)], finger=[(0, 0), (.12, 1), (.72, 1), (.92, 0)])
+def rack(f):
+    t = f / 30; k = RCK; w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); u = one(k['on'], t); op = one(k['open'], t); over = np.array([-.075, -.020, .030]) * 4 * u * (1 - u)
+    return dict(w=w, lsh=np.array([-.24, .30, -.10]) * u, slide=one(k['slide'], t), hl=T4(over) @ mix(w @ GS, w @ T4((0, -one(k['follow'], t), max(0, t - .52) * .25)) @ GO, u), pl=blend((PS, (1 - u) * (1 - op)), (PO, u * (1 - op)), (OPENP, op + 1e-6)), pr={**PR, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]})
+def dry(f, n=8):
+    k = [0, .5, 1, .9, .6, .3, .1, 0, 0][f]; return both(np.array([0, 0, -.0012]) * k, np.array([-.35, .1, 0]) * k, trig=-14 * k, pr={**PR, 'index': [PR['index'][0]] + [a + 14 * k * c for a, c in zip(PR['index'][1:], (.15, .35, .2))]})
+
+for name, n, fn in [('idle', 90, idle), ('walk', 30, walk), ('sprint', 20, sprint), ('draw', 16, draw), ('fire', 10, fire), ('reload_tactical', 88, reload_tactical), ('reload_speed', 42, lambda f: reload_empty(f, SPEED)), ('reload_slide_stop', 51, lambda f: reload_empty(f, STOP)),
+                    ('mag_check', 88, mag_check), ('load_in', 25, load_in), ('load_round', 30, load_round), ('load_next', 28, load_next), ('load_out', 27, load_out), ('rack', 28, rack), ('dry', 8, dry)]:
     clip(name, n, fn)

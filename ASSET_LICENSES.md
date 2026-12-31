@@ -51,7 +51,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | `player/pistol/animatable_pistol` | loafbrr_1, https://opengameart.org/content/pistol-5 (darkened) |
 | `pickups/keycard` | codeinfernogames, https://opengameart.org/content/3d-keycard |
 | `pickups/first_aid_kit` | GGBotNet, https://opengameart.org/content/first-aid-kit-3d |
-| `audio/**/owlish_*` | OwlishMedia, https://opengameart.org/content/sound-effects-pack |
+| `audio/**/owlish_*`, and `audio/pickups/loose_rounds.ogg` cut from `owlish_pill_bottle.ogg` | OwlishMedia, https://opengameart.org/content/sound-effects-pack |
 | `audio/**/sfx100v2_*, a_*, b_*` | rubberduck, https://opengameart.org/content/100-cc0-sfx-2 , https://opengameart.org/content/100-cc0-sfx , https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 | `audio/player/footsteps/metal_steps_*` | Thimras, https://opengameart.org/content/metal-footsteps-on-concrete |
 | `audio/player/breathing_tired.wav` | mikeask, https://opengameart.org/content/breathing-tired |
@@ -70,7 +70,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 - Kits such as `modular_airduct_*`, `modular_electric_cables` and `modular_industrial_pipes_01` hold many pieces in one file: split them into scenes.
 - `decals/splatter_white` is white on transparent: tint it with the Decal node's modulate colour.
 - `animatable_pistol` has separate slide, hammer, trigger and magazine parts. The animated copy is inside `fps_arms_gloved`. Its spare magazine sits beside it as its own object.
-- `duty_pistol` has separate `Slide`, `Barrel`, `Trigger`, `Controls`, `Light` and `Magazine` parts, plus `Muzzle`, `Beam` and `Eject` marker points. The magazine and a single cartridge also come as their own files. The game uses it through `fps_hands`; run `tools/build_hands.py` after changing it.
+- `duty_pistol` has separate `Slide`, `Barrel`, `Trigger`, `Controls`, `Light` and `Magazine` parts, plus `Muzzle`, `Beam` and `Eject` marker points. The magazine holds `Round1` (top) to `Round7` and a `Follower`; hide rounds from the bottom up and lower the follower by 9.8 mm for each one left. The magazine and a single cartridge also come as their own files. The game uses it through `fps_hands`; run `tools/build_hands.py` after changing it.
 - `fps_hands` is the one the game uses: bare realistic hands, with the light mounted on the pistol.
 - `fps_arms_gloved` / `fps_arms_bare` (earlier versions, not used) hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire`, `reload_tactical`, `reload_speed` and `reload_slide_stop` clips. `fps_arms` is the unedited original.
 - `facility_kit` walls carry a small "A" logo in `T_Decals.png`: edit that one image to put your own logo everywhere.
