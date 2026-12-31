@@ -245,52 +245,27 @@ def texmat(n, alb, nor=None, orm=None, rough=.9):
     if nor: k = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(tex(nor, 1).outputs[0], k.inputs[1]); nt.links.new(k.outputs[0], b.inputs['Normal'])
     if orm: k = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(tex(orm, 1).outputs[0], k.inputs[0]); nt.links.new(k.outputs[1], b.inputs['Roughness']); nt.links.new(k.outputs[2], b.inputs['Metallic'])
     return m
-def clean(o):
-    """Removes sliver triangles, in space or in the texture layout; they render as black dots."""
-    import bmesh
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces); uv = bm.loops.layers.uv.active
-    for _ in range(4):
-        es = set()
-        for f in bm.faces:
-            a, b, c = (l[uv].uv for l in f.loops); d1, d2 = b - a, c - a
-            if f.calc_area() < 2e-9 or abs(d1.x * d2.y - d1.y * d2.x) < 2e-9: es.add(min(f.edges, key=lambda e: e.calc_length()))
-        if not es: break
-        bmesh.ops.collapse(bm, edges=list(es), uvs=True); bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=bm.edges); bmesh.ops.triangulate(bm, faces=bm.faces)
-    for _ in range(2):                          # folded triangles: relax the spot until its normals agree
-        bm.normal_update(); vs = {v for f in bm.faces for v in f.verts if min(a.normal.dot(b.normal) for a in f.verts for b in f.verts) < .1}
-        if not vs: break
-        vs |= {e.other_vert(v) for v in list(vs) for e in v.link_edges}; print('  relaxing', len(vs), 'points'); bmesh.ops.smooth_vert(bm, verts=list(vs), factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    bm.to_mesh(o.data); bm.free()
-SKIN = texmat('Skin', 'hand_skin.jpg', 'hand_skin_n.jpg', 'hand_skin_orm.jpg'); CLOTH = texmat('Sleeve', 'sleeve.jpg', 'sleeve_n.jpg', 'sleeve_orm.jpg')
+from soft_mesh import clean
+SKIN = texmat('Skin', 'hand_skin.jpg', 'hand_skin_n.jpg', 'hand_skin_orm.jpg'); GLOVE, PADS = (texmat(n, 'glove.jpg', 'glove_n.jpg', 'glove_orm.jpg') for n in ('Gloves', 'Pads'))
+def put(name, V, T, uv, mats, groups, slot=None):
+    me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], T.tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.ascontiguousarray(uv, np.float32).reshape(-1)); o = bpy.data.objects.new(name, me); COL.objects.link(o)
+    for m in mats: me.materials.append(m)
+    if slot is not None: me.polygons.foreach_set('material_index', slot.astype(np.int32))
+    for n, w in groups.items():
+        g = o.vertex_groups.new(name=n)
+        for k in np.where(w > .004)[0]: g.add([int(k)], float(w[k]), 'REPLACE')
+    me.shade_smooth(); bind(o); return o
+GL_ = np.load(SRC + 'glove.npz'); KEEP = np.load(SRC + 'glove_skin.npz')['keep']      # tools/build_gloves.py, tools/build_sleeves.py
 for s in 'RL':
-    me = bpy.data.meshes.new('Hand_' + s); me.from_pydata(ap(K4(s), HP).tolist(), [], (HT[:, ::-1] if s == 'R' else HT).tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv', (HUV[:, ::-1] if s == 'R' else HUV).reshape(-1)); me.materials.append(SKIN); o = bpy.data.objects.new('Hand_' + s, me); COL.objects.link(o)
-    for i, n in enumerate(NAMES):
-        v = o.vertex_groups.new(name=f'{n}.{s}')
-        for k in np.where(HW[:, i] > .004)[0]: v.add([int(k)], float(HW[k, i]), 'REPLACE')
-    bpy.context.view_layer.objects.active = o; dm = o.modifiers.new('d', 'DECIMATE'); dm.ratio = .4; bpy.ops.object.modifier_apply(modifier='d'); clean(o); o.data.shade_smooth(); print('HAND', s, len(o.data.polygons)); bind(o)
-    # jacket sleeve: a tube from the cuff to the shoulder, with folds that gather at the elbow
-    NU, NV = 72, 120; LEN = L1 + L2 - .012; r0 = np.random.default_rng(3 if s == 'R' else 8); ph = r0.random(40) * 6.283; vs = []; uvs = []; ww = []
-    for j in range(NV + 1):
-        t = j / NV; d = t * LEN; el = math.exp(-((d - L2) / .075) ** 2); base = .0325 + .020 * (1 - math.exp(-d / .07)) + .012 * t
-        for i in range(NU + 1):
-            a = 2 * math.pi * i / NU; ca, sa = math.cos(a), math.sin(a); f = 0
-            for k, (am, fd, fa, sk) in enumerate([(.0032, 52, 1, 1.1), (.0026, 83, 2, -.8), (.0017, 131, 3, .7), (.0011, 210, 2, 1.9), (.0022, 31, 1, 2.2)]):
-                f += am * (1 - abs(math.sin(.5 * (d * fd + sk * math.sin(a * fa + ph[k]) * 1.6 + ph[k + 9]))) ** .7 * 1.7)
-            f *= (.35 + 1.5 * el + .8 * math.exp(-((d - .05) / .04) ** 2)) * min(1, max(0, (d - .022) / .02))
-            cuff = .0022 if d < .020 else (-.0012 if d < .024 else 0); r = base + f + cuff - (.003 if j == 0 else 0)
-            vs.append((WRIST[s][0] + ca * r * 1.10, WRIST[s][1] - .010 - d, sa * r * .92 - .002)); uvs.append((3 * i / NU, d / .09))
-            e = min(1, max(0, (d + .010 - (L2 - .05)) / .10)); ww.append(e * e * (3 - 2 * e))
-    nv = len(vs)
-    for i in range(NU + 1): a = 2 * math.pi * i / NU; vs.append((WRIST[s][0] + math.cos(a) * .029 * 1.1, WRIST[s][1] - .045, math.sin(a) * .029 * .92)); uvs.append((3 * i / NU, .3)); ww.append(0)
-    q = lambda j, i: j * (NU + 1) + i
-    fs = [(q(j, i), q(j, i + 1), q(j + 1, i + 1), q(j + 1, i)) for j in range(NV) for i in range(NU)] + [(nv + i, nv + i + 1, i + 1, i) for i in range(NU)]
-    me = bpy.data.meshes.new('Sleeve_' + s); me.from_pydata(vs, [], fs); ul = me.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', np.array([uvs[l.vertex_index] for l in me.loops]).reshape(-1)); me.materials.append(CLOTH); me.shade_smooth()
-    if np.dot(me.polygons[NU * 60].normal, np.array(me.polygons[NU * 60].center) - np.array([WRIST[s][0], me.polygons[NU * 60].center[1], 0])) < 0: me.flip_normals()
-    o = bpy.data.objects.new('Sleeve_' + s, me); COL.objects.link(o); vf, vu = o.vertex_groups.new(name='forearm.' + s), o.vertex_groups.new(name='upper_arm.' + s)
-    for i, x in enumerate(ww):
-        if x < .999: vf.add([i], 1 - x, 'REPLACE')
-        if x > .001: vu.add([i], x, 'REPLACE')
-    bind(o)
+    wg = lambda W: {f'{n}.{s}': W[:, i] for i, n in enumerate(NAMES)}; fl = (lambda a: a[:, ::-1]) if s == 'R' else (lambda a: a)
+    put('Glove_' + s, ap(K4(s), GL_['V'].astype(float)), fl(GL_['T']), fl(GL_['uv']), [GLOVE, PADS], wg(GL_['W']), GL_['mat'])
+    # bare fingers and wrist: only the skin the glove leaves open
+    t = HT[KEEP[HT].all(1)]; used = np.unique(t); m = np.zeros(len(HP), int); m[used] = np.arange(len(used)); o = put('Hand_' + s, ap(K4(s), HP[used]), fl(m[t]), fl(HUV[KEEP[HT].all(1)]), [SKIN], wg(HW[used]))
+    bpy.context.view_layer.objects.active = o; o.modifiers.move(0, 0); dm = o.modifiers.new('d', 'DECIMATE'); dm.ratio = 2400 / len(t); o.modifiers.move(1, 0); bpy.ops.object.modifier_apply(modifier='d'); clean(o); o.data.shade_smooth()
+    # jacket sleeve, simulated as a left arm; the right one is mirrored
+    q = np.load(SRC + f'sleeve_{s}.npz'); V = q['V'].astype(float) * ([-1, 1, 1] if s == 'R' else [1, 1, 1]); e = np.clip((-V[:, 1] - (L2 - .05)) / .10, 0, 1); e = e * e * (3 - 2 * e)
+    put('Sleeve_' + s, V + WRIST[s], fl(q['T']), fl(q['uv']), [texmat('Sleeve_' + s, f'sleeve_{s}.jpg', f'sleeve_{s}_n.jpg', f'sleeve_{s}_orm.jpg')], {'forearm.' + s: 1 - e, 'upper_arm.' + s: e})
+    print('ARM', s, {n: len(bpy.data.objects[f'{n}_{s}'].data.polygons) for n in ('Glove', 'Hand', 'Sleeve')})
 bpy.ops.object.select_all(action='DESELECT')
 for o in parts: o.select_set(True)
 bpy.context.view_layer.objects.active = next(o for o in parts if o.name.startswith('Frame')); bpy.ops.object.join(); G = bpy.context.object; G.name = G.data.name = 'Pistol'; G.modifiers.clear(); bind(G); print('PISTOL', len(G.data.polygons), 'triangles')
