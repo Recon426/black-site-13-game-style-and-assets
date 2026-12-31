@@ -425,35 +425,32 @@ func _check_magazine() -> void:
 	_busy = false
 
 
-## Presses loose rounds into magazines one at a time until none are left, all are full, or
-## the player fires, sprints or presses a pistol key.
+## Presses loose rounds into the spare magazines one at a time until none are left, all are
+## full, or the player fires, sprints or presses a pistol key. The magazine in the pistol
+## stays where it is: only a reload changes it.
 func _load_rounds() -> void:
 	if _loading:
 		_stop_loading = true
 	if _busy or loose <= 0:
 		return
 	var target := _fullest_spare(MAG_SIZE - 1)
-	var from_pistol := target < 0
-	if from_pistol and magazine >= MAG_SIZE:
+	if target < 0:
+		_hud.call("show_message", "Your spare magazines are full", 2.5)
 		return
 	_busy = true
 	_loading = true
 	_stop_loading = false
-	if from_pistol:
-		_play_pistol(MAG_OUT)
-	_shown = [-1 if from_pistol else magazine, magazine if from_pistol else spares[target]]
+	_shown = [magazine, spares[target]]
 	_tilt_light(LOADING_LIGHT_ANGLE)
 	await _play_whole(&"load_in", 0.08)
 	while not dead and not _stop_loading and loose > 0:
 		if _shown[1] == MAG_SIZE:
-			# On to the next magazine. The one in the pistol comes last.
-			target = -1 if from_pistol else _fullest_spare(MAG_SIZE - 1)
-			if from_pistol or (target < 0 and magazine >= MAG_SIZE):
+			target = _fullest_spare(MAG_SIZE - 1)
+			if target < 0:
 				break
-			from_pistol = target < 0
 			_play_now(&"load_next")
 			await get_tree().create_timer(LOAD_SWAP).timeout
-			_shown = [-1 if from_pistol else magazine, magazine if from_pistol else spares[target]]
+			_shown = [magazine, spares[target]]
 			await get_tree().create_timer(
 				_anim.get_animation(&"load_next").length - LOAD_SWAP
 			).timeout
@@ -463,10 +460,7 @@ func _load_rounds() -> void:
 			return
 		loose -= 1
 		_shown[1] += 1
-		if from_pistol:
-			magazine = _shown[1]
-		else:
-			spares[target] = _shown[1]
+		spares[target] = _shown[1]
 	if dead:
 		return
 	_tilt_light(0.0)
@@ -474,8 +468,6 @@ func _load_rounds() -> void:
 	await get_tree().create_timer(_anim.get_animation(&"load_out").length).timeout
 	if dead:
 		return
-	if from_pistol:
-		_play_pistol(MAG_IN)
 	_shown[0] = magazine
 	_loading = false
 	_busy = false

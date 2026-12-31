@@ -28,6 +28,7 @@ def ap(m, p): return np.asarray(p) @ m[:3, :3].T + m[:3, 3]
 def mix(a, b, u):
     if u <= 0: return a
     if u >= 1: return b
+    if np.linalg.det(a[:3, :3]) < 0: f = np.diag([1., 1, -1, 1]); return mix(a @ f, b @ f, u) @ f      # the right hand is a mirrored left one, which a quaternion cannot hold
     qa, qb = Matrix(a[:3, :3].tolist()).to_quaternion(), Matrix(b[:3, :3].tolist()).to_quaternion()
     m = np.eye(4); m[:3, :3] = np.array(qa.slerp(qb, u).to_matrix()); m[:3, 3] = a[:3, 3] * (1 - u) + b[:3, 3] * u; return m
 def curve(ks, t):

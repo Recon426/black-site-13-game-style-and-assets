@@ -84,12 +84,12 @@ function reload(){if(P.loading)P.stop=true;if(P.dead||P.busy)return;run(function
   else{yield*whole('reload_tactical',.08);if(P.dead)return;P.spares.push(P.mag);P.mag=fresh}
   P.shown[0]=P.mag;playArms('idle',0,false);if(!P.chambered&&P.mag>0)yield*rack();P.busy=false}())}
 function checkMag(){if(P.loading)P.stop=true;if(P.dead||P.busy)return;run(function*(){P.busy=P.looking=true;P.shown[0]=P.mag;yield*whole('mag_check',.08);P.busy=P.looking=false}())}
-function loadRounds(){if(P.loading)P.stop=true;if(P.dead||P.busy||P.loose<=0)return;let k=fullest(MAG-1),own=k<0;if(own&&P.mag>=MAG)return;run(function*(){
-  P.busy=P.loading=true;P.stop=false;const show=()=>P.shown=[own?-1:P.mag,own?P.mag:P.spares[k]];if(own)sound('reload_mag_out',{d:-4});show();yield*whole('load_in',.08);
+function loadRounds(){if(P.loading)P.stop=true;if(P.dead||P.busy||P.loose<=0)return;let k=fullest(MAG-1);if(k<0){message('Your spare magazines are full',2.5);return}run(function*(){
+  P.busy=P.loading=true;P.stop=false;const show=()=>P.shown=[P.mag,P.spares[k]];show();yield*whole('load_in',.08);
   while(!P.dead&&!P.stop&&P.loose>0){
-    if(P.shown[1]===MAG){k=own?-1:fullest(MAG-1);if(own||(k<0&&P.mag>=MAG))break;own=k<0;playArms('load_next',0,true);yield .47;show();yield len('load_next')-.47;continue}
-    yield*whole('load_round',0);if(P.dead)return;P.loose--;const n=++P.shown[1];if(own)P.mag=n;else P.spares[k]=n}
-  if(P.dead)return;P.loading=false;playArms('load_out',0,true);yield len('load_out');if(P.dead)return;if(own)sound('reload_mag_in',{d:-4});P.shown[0]=P.mag;P.busy=false}())}
+    if(P.shown[1]===MAG){k=fullest(MAG-1);if(k<0)break;playArms('load_next',0,true);yield .47;show();yield len('load_next')-.47;continue}
+    yield*whole('load_round',0);if(P.dead)return;P.loose--;P.spares[k]=++P.shown[1]}
+  if(P.dead)return;P.loading=false;playArms('load_out',0,true);yield len('load_out');if(P.dead)return;P.shown[0]=P.mag;P.busy=false}())}
 // the rounds left in both magazines, and the slide held open: set after every animation step
 function finishPose(){if(P.locked&&!/^reload_s/.test(clip))arms.slide.position.y=Math.min(arms.slide.position.y,arms.slideRest-SLIDE_LOCK);
   arms.mags.forEach((m,i)=>{const n=P.shown[i];m.body.scale.setScalar(n<0?1e-4:1);m.rounds.forEach((r,k)=>r.scale.setScalar(k<n?1:1e-4));m.follower.position.set(m.rest.x,m.rest.y-.002817*Math.max(n,0),m.rest.z-.009391*Math.max(n,0))})}

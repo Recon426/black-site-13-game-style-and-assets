@@ -97,7 +97,9 @@ func run() -> void:
 		P._pistol_audio.stop(); await pull(); expect("trigger clicks", str([P._striker_set, P._pistol_audio.playing]), "[false, true]")
 		await wait(0.5); P._pistol_audio.stop(); await pull(); expect("then it is dead", str([P._striker_set, P._pistol_audio.playing]), "[false, false]")
 		P.spares.assign([0])
-		P.add_ammo(9); await wait(0.4); await tap("load_rounds"); await wait(0.2); expect("loading", str(P._anim.current_animation), "load_in"); print("     9 rounds took ", await until_free()); expect("7 in the spare, 2 in the pistol's own", rounds(), "2+0 spare [7] loose 0")
+		P.add_ammo(9); await wait(0.4); await tap("load_rounds"); await wait(0.2); expect("loading", str(P._anim.current_animation), "load_in"); print("     9 rounds took ", await until_free()); expect("7 in the spare, the pistol's own is left alone", rounds(), "0+0 spare [7] loose 2")
+		await tap("load_rounds"); expect("spares full: nothing happens", str(P._busy) + " " + rounds(), "false 0+0 spare [7] loose 2")
+		P.magazine = 2; P.loose = 0; P._shown[0] = 2
 		await tap("reload"); print("     rack took ", await until_free()); expect("racked", rounds(), "1+1 spare [7] loose 0"); await pull(); await wait(0.3); expect("fires", rounds(), "0+1 spare [7] loose 0")
 		P.add_ammo(7); P.spares.assign([0]); await tap("load_rounds"); await wait(3.0); await pull(); print("     stop took ", await until_free()); expect("stopped part way, nothing lost", str(P.spares[0] + P.loose) + " " + str(P.spares[0] in [2, 3]), "7 true")
 		P.chambered = false; P.magazine = 0; P._shown[0] = 0; await tap("reload"); await until_free(); expect("tactical change with an empty chamber, then a rack", str([P.chambered, P._slide_locked, P.spares]), "[true, false, [0]]")
