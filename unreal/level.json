@@ -1,0 +1,7209 @@
+{
+	"nodes": [
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": ".",
+			"position": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"script": "scripts/test_corridor.gd",
+			"type": "Node3D"
+		},
+		{
+			"path": "Environment",
+			"properties": {
+				"environment": {
+					"ambient_light_color": [
+						0.419999986886978,
+						0.5,
+						0.560000002384186,
+						1.0
+					],
+					"ambient_light_energy": 0.119999997317791,
+					"ambient_light_source": 2,
+					"background_color": [
+						0.00400000018998981,
+						0.00499999988824129,
+						0.00600000005215406,
+						1.0
+					],
+					"background_mode": 1,
+					"glow_enabled": true,
+					"glow_intensity": 0.5,
+					"reflected_light_source": 2,
+					"sky": {
+						"radiance_size": 2,
+						"sky_material": {
+							"panorama": "assets/environment/reflections/corridor.exr",
+							"type": "PanoramaSkyMaterial"
+						},
+						"type": "Sky"
+					},
+					"ssao_enabled": true,
+					"ssao_radius": 0.800000011920929,
+					"tonemap_mode": 3,
+					"type": "Environment",
+					"volumetric_fog_albedo": [
+						0.75,
+						0.800000011920929,
+						0.819999992847443,
+						1.0
+					],
+					"volumetric_fog_density": 0.0179999992251396,
+					"volumetric_fog_enabled": true,
+					"volumetric_fog_length": 36.0
+				}
+			},
+			"type": "WorldEnvironment"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level",
+			"position": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"properties": {
+				"navigation_mesh": {
+					"agent_height": 1.79999995231628,
+					"agent_max_climb": 0.200000002980232,
+					"agent_radius": 0.300000011920929,
+					"cell_height": 0.100000001490116,
+					"cell_size": 0.100000001490116,
+					"geometry_parsed_geometry_type": 1,
+					"type": "NavigationMesh"
+				}
+			},
+			"type": "NavigationRegion3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure",
+			"position": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor",
+			"position": [
+				0.0,
+				0.0,
+				-2.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor/Model",
+			"position": [
+				0.0,
+				0.0,
+				-2.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-2.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling",
+			"position": [
+				0.0,
+				3.6,
+				-2.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling/Model",
+			"position": [
+				0.0,
+				3.6,
+				-2.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-2.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor2",
+			"position": [
+				0.0,
+				0.0,
+				-6.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor2/Model",
+			"position": [
+				0.0,
+				0.0,
+				-6.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor2/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-6.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling2",
+			"position": [
+				0.0,
+				3.6,
+				-6.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling2/Model",
+			"position": [
+				0.0,
+				3.6,
+				-6.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling2/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-6.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor3",
+			"position": [
+				0.0,
+				0.0,
+				-10.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor3/Model",
+			"position": [
+				0.0,
+				0.0,
+				-10.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor3/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-10.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling3",
+			"position": [
+				0.0,
+				3.6,
+				-10.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling3/Model",
+			"position": [
+				0.0,
+				3.6,
+				-10.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling3/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-10.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor4",
+			"position": [
+				0.0,
+				0.0,
+				-14.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor4/Model",
+			"position": [
+				0.0,
+				0.0,
+				-14.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor4/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-14.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling4",
+			"position": [
+				0.0,
+				3.6,
+				-14.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling4/Model",
+			"position": [
+				0.0,
+				3.6,
+				-14.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling4/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-14.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor5",
+			"position": [
+				0.0,
+				0.0,
+				-18.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor5/Model",
+			"position": [
+				0.0,
+				0.0,
+				-18.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor5/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-18.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling5",
+			"position": [
+				0.0,
+				3.6,
+				-18.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling5/Model",
+			"position": [
+				0.0,
+				3.6,
+				-18.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling5/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-18.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor6",
+			"position": [
+				-4.0,
+				0.0,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor6/Model",
+			"position": [
+				-4.0,
+				0.0,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor6/Collision",
+			"position": [
+				-4.0,
+				-0.05,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling6",
+			"position": [
+				-4.0,
+				3.6,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling6/Model",
+			"position": [
+				-4.0,
+				3.6,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling6/Collision",
+			"position": [
+				-4.0,
+				3.65,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor7",
+			"position": [
+				0.0,
+				0.0,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor7/Model",
+			"position": [
+				0.0,
+				0.0,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor7/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling7",
+			"position": [
+				0.0,
+				3.6,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling7/Model",
+			"position": [
+				0.0,
+				3.6,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling7/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor8",
+			"position": [
+				4.0,
+				0.0,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor8/Model",
+			"position": [
+				4.0,
+				0.0,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor8/Collision",
+			"position": [
+				4.0,
+				-0.05,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling8",
+			"position": [
+				4.0,
+				3.6,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling8/Model",
+			"position": [
+				4.0,
+				3.6,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling8/Collision",
+			"position": [
+				4.0,
+				3.65,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor9",
+			"position": [
+				-4.0,
+				0.0,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor9/Model",
+			"position": [
+				-4.0,
+				0.0,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor9/Collision",
+			"position": [
+				-4.0,
+				-0.05,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling9",
+			"position": [
+				-4.0,
+				3.6,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling9/Model",
+			"position": [
+				-4.0,
+				3.6,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling9/Collision",
+			"position": [
+				-4.0,
+				3.65,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor10",
+			"position": [
+				0.0,
+				0.0,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor10/Model",
+			"position": [
+				0.0,
+				0.0,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor10/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling10",
+			"position": [
+				0.0,
+				3.6,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling10/Model",
+			"position": [
+				0.0,
+				3.6,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling10/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor11",
+			"position": [
+				4.0,
+				0.0,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor11/Model",
+			"position": [
+				4.0,
+				0.0,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor11/Collision",
+			"position": [
+				4.0,
+				-0.05,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling11",
+			"position": [
+				4.0,
+				3.6,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling11/Model",
+			"position": [
+				4.0,
+				3.6,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling11/Collision",
+			"position": [
+				4.0,
+				3.65,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor12",
+			"position": [
+				-4.0,
+				0.0,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor12/Model",
+			"position": [
+				-4.0,
+				0.0,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor12/Collision",
+			"position": [
+				-4.0,
+				-0.05,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling12",
+			"position": [
+				-4.0,
+				3.6,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling12/Model",
+			"position": [
+				-4.0,
+				3.6,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling12/Collision",
+			"position": [
+				-4.0,
+				3.65,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor13",
+			"position": [
+				0.0,
+				0.0,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor13/Model",
+			"position": [
+				0.0,
+				0.0,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor13/Collision",
+			"position": [
+				0.0,
+				-0.05,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling13",
+			"position": [
+				0.0,
+				3.6,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling13/Model",
+			"position": [
+				0.0,
+				3.6,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling13/Collision",
+			"position": [
+				0.0,
+				3.65,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor14",
+			"position": [
+				4.0,
+				0.0,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor14/Model",
+			"position": [
+				4.0,
+				0.0,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/floor_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Floor14/Collision",
+			"position": [
+				4.0,
+				-0.05,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling14",
+			"position": [
+				4.0,
+				3.6,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling14/Model",
+			"position": [
+				4.0,
+				3.6,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/ceiling_4x4.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Ceiling14/Collision",
+			"position": [
+				4.0,
+				3.65,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						0.1,
+						4.0
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall",
+			"position": [
+				0.0,
+				0.0,
+				0.1
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall/Model",
+			"position": [
+				0.0,
+				0.0,
+				0.1
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall/Collision",
+			"position": [
+				0.0,
+				1.8,
+				0.1
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall2",
+			"position": [
+				-2.1,
+				0.0,
+				-2.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall2/Model",
+			"position": [
+				-2.1,
+				0.0,
+				-2.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall2/Collision",
+			"position": [
+				-2.1,
+				1.8,
+				-2.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall3",
+			"position": [
+				2.1,
+				0.0,
+				-2.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall3/Model",
+			"position": [
+				2.1,
+				0.0,
+				-2.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall3/Collision",
+			"position": [
+				2.1,
+				1.8,
+				-2.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall4",
+			"position": [
+				-2.1,
+				0.0,
+				-6.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall4/Model",
+			"position": [
+				-2.1,
+				0.0,
+				-6.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall4/Collision",
+			"position": [
+				-2.1,
+				1.8,
+				-6.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall5",
+			"position": [
+				2.1,
+				0.0,
+				-6.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall5/Model",
+			"position": [
+				2.1,
+				0.0,
+				-6.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall5/Collision",
+			"position": [
+				2.1,
+				1.8,
+				-6.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall6",
+			"position": [
+				-2.1,
+				0.0,
+				-10.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall6/Model",
+			"position": [
+				-2.1,
+				0.0,
+				-10.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall6/Collision",
+			"position": [
+				-2.1,
+				1.8,
+				-10.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall7",
+			"position": [
+				2.1,
+				0.0,
+				-10.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall7/Model",
+			"position": [
+				2.1,
+				0.0,
+				-10.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall7/Collision",
+			"position": [
+				2.1,
+				1.8,
+				-10.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall8",
+			"position": [
+				-2.1,
+				0.0,
+				-14.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall8/Model",
+			"position": [
+				-2.1,
+				0.0,
+				-14.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall8/Collision",
+			"position": [
+				-2.1,
+				1.8,
+				-14.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall9",
+			"position": [
+				2.1,
+				0.0,
+				-14.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall9/Model",
+			"position": [
+				2.1,
+				0.0,
+				-14.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall9/Collision",
+			"position": [
+				2.1,
+				1.8,
+				-14.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall10",
+			"position": [
+				-2.1,
+				0.0,
+				-18.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall10/Model",
+			"position": [
+				-2.1,
+				0.0,
+				-18.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall10/Collision",
+			"position": [
+				-2.1,
+				1.8,
+				-18.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall11",
+			"position": [
+				2.1,
+				0.0,
+				-18.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall11/Model",
+			"position": [
+				2.1,
+				0.0,
+				-18.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall11/Collision",
+			"position": [
+				2.1,
+				1.8,
+				-18.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/WallDoor",
+			"position": [
+				0.0,
+				0.0,
+				-12.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/WallDoor/Model",
+			"position": [
+				0.0,
+				0.0,
+				-12.0
+			],
+			"scene": "assets/environment/corridor_kit/wall_door.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/WallDoor/Collision",
+			"position": [
+				-1.275,
+				1.8,
+				-12.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.45,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/WallDoor/Collision2",
+			"position": [
+				1.275,
+				1.8,
+				-12.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.45,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/WallDoor/Collision3",
+			"position": [
+				0.0,
+				2.9,
+				-12.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.1,
+						1.4,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall12",
+			"position": [
+				-4.1,
+				0.0,
+				-19.9
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall12/Model",
+			"position": [
+				-4.1,
+				0.0,
+				-19.9
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall12/Collision",
+			"position": [
+				-4.1,
+				1.8,
+				-19.9
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall13",
+			"position": [
+				4.1,
+				0.0,
+				-19.9
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall13/Model",
+			"position": [
+				4.1,
+				0.0,
+				-19.9
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"path": "Level/Structure/Wall13/Collision",
+			"position": [
+				4.1,
+				1.8,
+				-19.9
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall14",
+			"position": [
+				-6.1,
+				0.0,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall14/Model",
+			"position": [
+				-6.1,
+				0.0,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall14/Collision",
+			"position": [
+				-6.1,
+				1.8,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall15",
+			"position": [
+				6.1,
+				0.0,
+				-22.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall15/Model",
+			"position": [
+				6.1,
+				0.0,
+				-22.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall15/Collision",
+			"position": [
+				6.1,
+				1.8,
+				-22.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall16",
+			"position": [
+				-6.1,
+				0.0,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall16/Model",
+			"position": [
+				-6.1,
+				0.0,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall16/Collision",
+			"position": [
+				-6.1,
+				1.8,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall17",
+			"position": [
+				6.1,
+				0.0,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall17/Model",
+			"position": [
+				6.1,
+				0.0,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall17/Collision",
+			"position": [
+				6.1,
+				1.8,
+				-26.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall18",
+			"position": [
+				-6.1,
+				0.0,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall18/Model",
+			"position": [
+				-6.1,
+				0.0,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall18/Collision",
+			"position": [
+				-6.1,
+				1.8,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall19",
+			"position": [
+				6.1,
+				0.0,
+				-30.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall19/Model",
+			"position": [
+				6.1,
+				0.0,
+				-30.0
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Structure/Wall19/Collision",
+			"position": [
+				6.1,
+				1.8,
+				-30.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall20",
+			"position": [
+				-4.0,
+				0.0,
+				-32.1
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall20/Model",
+			"position": [
+				-4.0,
+				0.0,
+				-32.1
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall20/Collision",
+			"position": [
+				-4.0,
+				1.8,
+				-32.1
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall21",
+			"position": [
+				0.0,
+				0.0,
+				-32.1
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall21/Model",
+			"position": [
+				0.0,
+				0.0,
+				-32.1
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall21/Collision",
+			"position": [
+				0.0,
+				1.8,
+				-32.1
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall22",
+			"position": [
+				4.0,
+				0.0,
+				-32.1
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall22/Model",
+			"position": [
+				4.0,
+				0.0,
+				-32.1
+			],
+			"scene": "assets/environment/corridor_kit/wall.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Structure/Wall22/Collision",
+			"position": [
+				4.0,
+				1.8,
+				-32.1
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						4.0,
+						3.6,
+						0.2
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props",
+			"position": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/WallPipes",
+			"position": [
+				-1.93,
+				2.75,
+				-2.0
+			],
+			"scene": "assets/environment/corridor_kit/wallpipes.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/WallPipes2",
+			"position": [
+				-1.93,
+				2.75,
+				-6.0
+			],
+			"scene": "assets/environment/corridor_kit/wallpipes.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/WallPipes3",
+			"position": [
+				-1.93,
+				2.75,
+				-10.0
+			],
+			"scene": "assets/environment/corridor_kit/wallpipes.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/WallPipes4",
+			"position": [
+				-1.93,
+				2.75,
+				-14.0
+			],
+			"scene": "assets/environment/corridor_kit/wallpipes.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/WallPipes5",
+			"position": [
+				-1.93,
+				2.75,
+				-18.0
+			],
+			"scene": "assets/environment/corridor_kit/wallpipes.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.99756,
+				0.0,
+				-0.06976
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.06976,
+				0.0,
+				0.99756
+			],
+			"path": "Level/Props/HospitalBed",
+			"position": [
+				1.38,
+				0.0,
+				-6.5
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.99756,
+				0.0,
+				-0.06976
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.06976,
+				0.0,
+				0.99756
+			],
+			"path": "Level/Props/HospitalBed/Model",
+			"position": [
+				1.38,
+				0.0,
+				-6.5
+			],
+			"scene": "assets/props/medical_lab/hospital_bed/hospital_bed.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.99756,
+				0.0,
+				-0.06976
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.06976,
+				0.0,
+				0.99756
+			],
+			"path": "Level/Props/HospitalBed/Collision",
+			"position": [
+				1.3802,
+				0.35,
+				-6.49717
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.15992,
+						0.7,
+						2.20198
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				-0.64279,
+				0.0,
+				-0.76604
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.76604,
+				0.0,
+				-0.64279
+			],
+			"path": "Level/Props/Wheelchair",
+			"position": [
+				-1.3,
+				0.0,
+				-9.6
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				-0.64279,
+				0.0,
+				-0.76604
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.76604,
+				0.0,
+				-0.64279
+			],
+			"path": "Level/Props/Wheelchair/Model",
+			"position": [
+				-1.3,
+				0.0,
+				-9.6
+			],
+			"scene": "assets/props/medical_lab/wheelchair_01/wheelchair_01.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				-0.64279,
+				0.0,
+				-0.76604
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.76604,
+				0.0,
+				-0.64279
+			],
+			"path": "Level/Props/Wheelchair/Collision",
+			"position": [
+				-1.25316,
+				0.55753,
+				-9.63715
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.82409,
+						1.1035,
+						1.09087
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Barrel",
+			"position": [
+				-1.6,
+				0.0,
+				-3.2
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Barrel/Model",
+			"position": [
+				-1.6,
+				0.0,
+				-3.2
+			],
+			"scene": "assets/props/facility/barrel_03/barrel_03.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Barrel/Collision",
+			"position": [
+				-1.6,
+				0.46524,
+				-3.2
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.63394,
+						0.93047,
+						0.6386
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/GasCylinder",
+			"position": [
+				-1.75,
+				0.0,
+				-4.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/GasCylinder/Model",
+			"position": [
+				-1.75,
+				0.0,
+				-4.0
+			],
+			"scene": "assets/props/facility/gas_cylinder/gas_cylinder.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/GasCylinder/Collision",
+			"position": [
+				-1.75,
+				0.3,
+				-4.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.28861,
+						0.6,
+						0.28861
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/UtilityBox",
+			"position": [
+				1.76,
+				0.0,
+				-2.2
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/UtilityBox/Model",
+			"position": [
+				1.76,
+				0.0,
+				-2.2
+			],
+			"scene": "assets/environment/industrial/utility_box_01/utility_box_01.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/UtilityBox/Collision",
+			"position": [
+				1.754,
+				0.56017,
+				-2.2
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.52,
+						1.12033,
+						0.432
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/ElectricBox",
+			"position": [
+				1.93,
+				1.1,
+				-3.6
+			],
+			"scene": "assets/props/facility/electric_box/electric_box.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Trolley",
+			"position": [
+				-1.65,
+				0.0,
+				-15.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Trolley/Model",
+			"position": [
+				-1.65,
+				0.0,
+				-15.0
+			],
+			"scene": "assets/props/facility/medical_trolley/medical_trolley.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Trolley/Collision",
+			"position": [
+				-1.65,
+				0.475,
+				-15.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.46993,
+						0.95,
+						0.78804
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Locker",
+			"position": [
+				1.7,
+				0.0,
+				-14.2
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Locker/Model",
+			"position": [
+				1.7,
+				0.0,
+				-14.2
+			],
+			"scene": "assets/props/facility/security_locker/security_locker.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Locker/Collision",
+			"position": [
+				1.6529,
+				1.08,
+				-14.2015
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.543,
+						2.18,
+						0.5942
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Locker2",
+			"position": [
+				1.7,
+				0.0,
+				-14.85
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Locker2/Model",
+			"position": [
+				1.7,
+				0.0,
+				-14.85
+			],
+			"scene": "assets/props/facility/security_locker/security_locker.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Locker2/Collision",
+			"position": [
+				1.6529,
+				1.08,
+				-14.8515
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.543,
+						2.18,
+						0.5942
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/PressureTank",
+			"position": [
+				-4.9,
+				0.0,
+				-31.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/PressureTank/Model",
+			"position": [
+				-4.9,
+				0.0,
+				-31.0
+			],
+			"scene": "assets/environment/industrial/pressure_tank_2/pressure_tank_2.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/PressureTank/Collision",
+			"position": [
+				-4.9,
+				1.3,
+				-31.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.18963,
+						2.6,
+						1.193
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/PressureTank2",
+			"position": [
+				-3.2,
+				0.0,
+				-31.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/PressureTank2/Model",
+			"position": [
+				-3.2,
+				0.0,
+				-31.0
+			],
+			"scene": "assets/environment/industrial/pressure_tank_2/pressure_tank_2.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/PressureTank2/Collision",
+			"position": [
+				-3.2,
+				1.3,
+				-31.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.18963,
+						2.6,
+						1.193
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/SphereTank",
+			"position": [
+				4.2,
+				0.0,
+				-30.3
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/SphereTank/Model",
+			"position": [
+				4.2,
+				0.0,
+				-30.3
+			],
+			"scene": "assets/environment/industrial/industrial_tank_sphere/industrial_tank_sphere.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/SphereTank/Collision",
+			"position": [
+				4.2,
+				1.3,
+				-30.3
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						2.50502,
+						2.6,
+						2.50502
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/ControlTerminal",
+			"position": [
+				0.0,
+				0.0,
+				-31.45
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/ControlTerminal/Model",
+			"position": [
+				0.0,
+				0.0,
+				-31.45
+			],
+			"scene": "assets/environment/industrial/industrial_control_terminal/industrial_control_terminal.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/ControlTerminal/Collision",
+			"position": [
+				0.0,
+				0.95,
+				-31.45
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.90648,
+						1.9,
+						0.98355
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Desk",
+			"position": [
+				-5.4,
+				0.0,
+				-25.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Desk/Model",
+			"position": [
+				-5.4,
+				0.0,
+				-25.0
+			],
+			"scene": "assets/props/facility/metal_office_desk/metal_office_desk.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Desk/Collision",
+			"position": [
+				-5.3955,
+				0.39375,
+				-25.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						2.0,
+						0.7875,
+						0.94721
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.17365,
+				0.0,
+				-0.98481
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.98481,
+				0.0,
+				0.17365
+			],
+			"path": "Level/Props/Terminal",
+			"position": [
+				-5.45,
+				0.79,
+				-25.3
+			],
+			"scene": "assets/props/facility/crt_terminal/crt_terminal.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				-0.34202,
+				0.0,
+				-0.93969
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.93969,
+				0.0,
+				-0.34202
+			],
+			"path": "Level/Props/Microscope",
+			"position": [
+				-5.4,
+				0.79,
+				-24.5
+			],
+			"scene": "assets/props/medical_lab/industrial_microscope/industrial_microscope.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Shelving",
+			"position": [
+				5.4,
+				0.0,
+				-23.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Shelving/Model",
+			"position": [
+				5.4,
+				0.0,
+				-23.0
+			],
+			"scene": "assets/props/facility/metal_shelving/metal_shelving.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Level/Props/Shelving/Collision",
+			"position": [
+				5.4,
+				0.95,
+				-23.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.55713,
+						1.9,
+						0.95897
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.93969,
+				0.0,
+				-0.34202
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.34202,
+				0.0,
+				0.93969
+			],
+			"path": "Level/Props/Crate",
+			"position": [
+				4.6,
+				0.0,
+				-26.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.93969,
+				0.0,
+				-0.34202
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.34202,
+				0.0,
+				0.93969
+			],
+			"path": "Level/Props/Crate/Model",
+			"position": [
+				4.6,
+				0.0,
+				-26.0
+			],
+			"scene": "assets/props/facility/old_military_crate/old_military_crate.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.93969,
+				0.0,
+				-0.34202
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.34202,
+				0.0,
+				0.93969
+			],
+			"path": "Level/Props/Crate/Collision",
+			"position": [
+				4.53368,
+				0.15045,
+				-26.1666
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						1.81539,
+						0.30093,
+						0.97571
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.17365,
+				0.0,
+				0.98481
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-0.98481,
+				0.0,
+				0.17365
+			],
+			"path": "Level/Props/Generator",
+			"position": [
+				5.3,
+				0.0,
+				-27.6
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.17365,
+				0.0,
+				0.98481
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-0.98481,
+				0.0,
+				0.17365
+			],
+			"path": "Level/Props/Generator/Model",
+			"position": [
+				5.3,
+				0.0,
+				-27.6
+			],
+			"scene": "assets/environment/industrial/portable_generator/portable_generator.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.17365,
+				0.0,
+				0.98481
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-0.98481,
+				0.0,
+				0.17365
+			],
+			"path": "Level/Props/Generator/Collision",
+			"position": [
+				5.29907,
+				0.28852,
+				-27.60527
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.81834,
+						0.57692,
+						0.564
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Barrel2",
+			"position": [
+				-5.4,
+				0.0,
+				-21.0
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Barrel2/Model",
+			"position": [
+				-5.4,
+				0.0,
+				-21.0
+			],
+			"scene": "assets/props/facility/barrel_03/barrel_03.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Level/Props/Barrel2/Collision",
+			"position": [
+				-5.4,
+				0.46524,
+				-21.0
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.63394,
+						0.93047,
+						0.6386
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				0.76604,
+				0.0,
+				-0.64279
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.64279,
+				0.0,
+				0.76604
+			],
+			"path": "Level/Props/Barrel3",
+			"position": [
+				-4.7,
+				0.0,
+				-20.6
+			],
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.76604,
+				0.0,
+				-0.64279
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.64279,
+				0.0,
+				0.76604
+			],
+			"path": "Level/Props/Barrel3/Model",
+			"position": [
+				-4.7,
+				0.0,
+				-20.6
+			],
+			"scene": "assets/props/facility/barrel_03/barrel_03.gltf",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.76604,
+				0.0,
+				-0.64279
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.64279,
+				0.0,
+				0.76604
+			],
+			"path": "Level/Props/Barrel3/Collision",
+			"position": [
+				-4.7,
+				0.46524,
+				-20.6
+			],
+			"properties": {
+				"shape": {
+					"size": [
+						0.63394,
+						0.93047,
+						0.6386
+					],
+					"type": "BoxShape3D"
+				}
+			},
+			"type": "CollisionShape3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights",
+			"position": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Lamp",
+			"position": [
+				0.0,
+				2.52,
+				-3.0
+			],
+			"scene": "assets/environment/corridor_kit/lamp_1.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Light",
+			"position": [
+				0.0,
+				2.4,
+				-3.0
+			],
+			"properties": {
+				"light_color": [
+					0.800000011920929,
+					0.949999988079071,
+					0.899999976158142,
+					1.0
+				],
+				"light_energy": 1.29999995231628,
+				"omni_attenuation": 1.29999995231628,
+				"omni_range": 7.5,
+				"shadow_enabled": true
+			},
+			"type": "OmniLight3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Lamp2",
+			"position": [
+				0.0,
+				2.52,
+				-9.0
+			],
+			"scene": "assets/environment/corridor_kit/lamp_1.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Light2",
+			"position": [
+				0.0,
+				2.4,
+				-9.0
+			],
+			"properties": {
+				"light_color": [
+					0.800000011920929,
+					0.949999988079071,
+					0.899999976158142,
+					1.0
+				],
+				"omni_attenuation": 1.29999995231628,
+				"omni_range": 7.5,
+				"shadow_enabled": true,
+				"steady_max": 4.0,
+				"steady_min": 0.6
+			},
+			"script": "scripts/flicker_light.gd",
+			"type": "OmniLight3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Lamp3",
+			"position": [
+				0.0,
+				2.52,
+				-15.0
+			],
+			"scene": "assets/environment/corridor_kit/lamp_1.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Light3",
+			"position": [
+				0.0,
+				2.4,
+				-15.0
+			],
+			"properties": {
+				"light_color": [
+					0.800000011920929,
+					0.949999988079071,
+					0.899999976158142,
+					1.0
+				],
+				"light_energy": 0.800000011920929,
+				"omni_attenuation": 1.29999995231628,
+				"omni_range": 7.5,
+				"shadow_enabled": true,
+				"steady_max": 4.0,
+				"steady_min": 0.6
+			},
+			"script": "scripts/flicker_light.gd",
+			"type": "OmniLight3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Lamp4",
+			"position": [
+				0.0,
+				2.52,
+				-19.0
+			],
+			"scene": "assets/environment/corridor_kit/lamp_1.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Lights/Lamp5",
+			"position": [
+				-3.0,
+				2.52,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/lamp_1.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Light4",
+			"position": [
+				-3.0,
+				2.4,
+				-26.0
+			],
+			"properties": {
+				"light_color": [
+					0.800000011920929,
+					0.949999988079071,
+					0.899999976158142,
+					1.0
+				],
+				"light_energy": 0.899999976158142,
+				"omni_attenuation": 1.29999995231628,
+				"omni_range": 7.5,
+				"shadow_enabled": true,
+				"steady_max": 4.0,
+				"steady_min": 0.6
+			},
+			"script": "scripts/flicker_light.gd",
+			"type": "OmniLight3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "Lights/Lamp6",
+			"position": [
+				3.0,
+				2.52,
+				-26.0
+			],
+			"scene": "assets/environment/corridor_kit/lamp_1.glb",
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Lights/Emergency",
+			"position": [
+				0.0,
+				2.9,
+				-31.2
+			],
+			"properties": {
+				"light_color": [
+					1.0,
+					0.119999997317791,
+					0.0599999986588955,
+					1.0
+				],
+				"light_energy": 1.60000002384186,
+				"omni_range": 8.0
+			},
+			"type": "OmniLight3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Decals",
+			"position": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"type": "Node3D"
+		},
+		{
+			"basis_x": [
+				0.86603,
+				0.0,
+				-0.5
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.5,
+				0.0,
+				0.86603
+			],
+			"path": "Decals/BloodFloor",
+			"position": [
+				0.3,
+				0.0,
+				-7.6
+			],
+			"properties": {
+				"modulate": [
+					0.200000002980232,
+					0.00800000037997961,
+					0.00600000005215406,
+					1.0
+				],
+				"size": [
+					1.5,
+					0.3,
+					1.5
+				],
+				"texture_albedo": "assets/decals/splatter_white/brush010.png",
+				"texture_normal": "assets/decals/splatter_white/brush010_normal.png",
+				"texture_orm": "assets/decals/splatter_white/brush010_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.17365,
+				0.0,
+				-0.98481
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.98481,
+				0.0,
+				0.17365
+			],
+			"path": "Decals/BloodFloor2",
+			"position": [
+				0.0,
+				0.0,
+				-11.0
+			],
+			"properties": {
+				"modulate": [
+					0.100000001490116,
+					0.00600000005215406,
+					0.00499999988824129,
+					1.0
+				],
+				"size": [
+					1.3,
+					0.3,
+					1.6
+				],
+				"texture_albedo": "assets/decals/splatter_white/brush022.png",
+				"texture_normal": "assets/decals/splatter_white/brush022_normal.png",
+				"texture_orm": "assets/decals/splatter_white/brush022_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.98481,
+				0.0,
+				-0.17365
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.17365,
+				0.0,
+				0.98481
+			],
+			"path": "Decals/BloodFloor3",
+			"position": [
+				0.2,
+				0.0,
+				-16.5
+			],
+			"properties": {
+				"modulate": [
+					0.200000002980232,
+					0.00800000037997961,
+					0.00600000005215406,
+					1.0
+				],
+				"size": [
+					1.8,
+					0.3,
+					1.8
+				],
+				"texture_albedo": "assets/decals/splatter_white/brush035.png",
+				"texture_normal": "assets/decals/splatter_white/brush035_normal.png",
+				"texture_orm": "assets/decals/splatter_white/brush035_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				-0.93969,
+				0.0,
+				0.34202
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-0.34202,
+				0.0,
+				-0.93969
+			],
+			"path": "Decals/BloodFloor4",
+			"position": [
+				-1.0,
+				0.0,
+				-26.5
+			],
+			"properties": {
+				"modulate": [
+					0.100000001490116,
+					0.00600000005215406,
+					0.00499999988824129,
+					1.0
+				],
+				"size": [
+					2.6,
+					0.3,
+					2.6
+				],
+				"texture_albedo": "assets/decals/splatter_white/brush010.png",
+				"texture_normal": "assets/decals/splatter_white/brush010_normal.png",
+				"texture_orm": "assets/decals/splatter_white/brush010_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/BloodWall",
+			"position": [
+				-2.0,
+				1.3,
+				-7.5
+			],
+			"properties": {
+				"modulate": [
+					0.200000002980232,
+					0.00800000037997961,
+					0.00600000005215406,
+					1.0
+				],
+				"size": [
+					1.4,
+					0.3,
+					1.4
+				],
+				"texture_albedo": "assets/decals/splatter_white/brush022.png",
+				"texture_normal": "assets/decals/splatter_white/brush022_normal.png",
+				"texture_orm": "assets/decals/splatter_white/brush022_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/BloodWall2",
+			"position": [
+				2.0,
+				1.2,
+				-17.0
+			],
+			"properties": {
+				"modulate": [
+					0.100000001490116,
+					0.00600000005215406,
+					0.00499999988824129,
+					1.0
+				],
+				"size": [
+					1.5,
+					0.3,
+					1.5
+				],
+				"texture_albedo": "assets/decals/splatter_white/brush035.png",
+				"texture_normal": "assets/decals/splatter_white/brush035_normal.png",
+				"texture_orm": "assets/decals/splatter_white/brush035_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/Leak",
+			"position": [
+				-2.0,
+				2.2,
+				-5.0
+			],
+			"properties": {
+				"size": [
+					1.6,
+					0.3,
+					2.2
+				],
+				"texture_albedo": "assets/decals/leaks/leaking004/leaking004_albedo.png",
+				"texture_normal": "assets/decals/leaks/leaking004/leaking004_normal.png",
+				"texture_orm": "assets/decals/leaks/leaking004/leaking004_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/Leak2",
+			"position": [
+				2.0,
+				2.3,
+				-10.0
+			],
+			"properties": {
+				"size": [
+					1.6,
+					0.3,
+					2.2
+				],
+				"texture_albedo": "assets/decals/leaks/leaking007/leaking007_albedo.png",
+				"texture_normal": "assets/decals/leaks/leaking007/leaking007_normal.png",
+				"texture_orm": "assets/decals/leaks/leaking007/leaking007_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_y": [
+				-1.0,
+				0.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/Leak3",
+			"position": [
+				2.0,
+				2.3,
+				-16.0
+			],
+			"properties": {
+				"size": [
+					1.6,
+					0.3,
+					2.2
+				],
+				"texture_albedo": "assets/decals/leaks/leaking004/leaking004_albedo.png",
+				"texture_normal": "assets/decals/leaks/leaking004/leaking004_normal.png",
+				"texture_orm": "assets/decals/leaks/leaking004/leaking004_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/Leak4",
+			"position": [
+				-1.5,
+				2.4,
+				-32.0
+			],
+			"properties": {
+				"size": [
+					1.6,
+					0.3,
+					2.2
+				],
+				"texture_albedo": "assets/decals/leaks/leaking007/leaking007_albedo.png",
+				"texture_normal": "assets/decals/leaks/leaking007/leaking007_normal.png",
+				"texture_orm": "assets/decals/leaks/leaking007/leaking007_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/Leak5",
+			"position": [
+				-6.0,
+				2.3,
+				-28.0
+			],
+			"properties": {
+				"size": [
+					1.6,
+					0.3,
+					2.2
+				],
+				"texture_albedo": "assets/decals/leaks/leaking004/leaking004_albedo.png",
+				"texture_normal": "assets/decals/leaks/leaking004/leaking004_normal.png",
+				"texture_orm": "assets/decals/leaks/leaking004/leaking004_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"basis_z": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"path": "Decals/Sign",
+			"position": [
+				1.25,
+				1.75,
+				-11.9
+			],
+			"properties": {
+				"size": [
+					0.45,
+					0.2,
+					0.45
+				],
+				"texture_albedo": "assets/decals/signs/sign001/sign001_albedo.png",
+				"texture_normal": "assets/decals/signs/sign001/sign001_normal.png",
+				"texture_orm": "assets/decals/signs/sign001/sign001_orm.png"
+			},
+			"type": "Decal"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Door",
+			"position": [
+				-0.49,
+				0.0,
+				-12.0
+			],
+			"properties": {
+				"sync_to_physics": false
+			},
+			"scene": "scenes/door.tscn",
+			"script": "scripts/door.gd",
+			"type": "AnimatableBody3D"
+		},
+		{
+			"basis_x": [
+				0.93969,
+				0.0,
+				-0.34202
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.34202,
+				0.0,
+				0.93969
+			],
+			"path": "AmmoPickup",
+			"position": [
+				-5.3,
+				0.79,
+				-25.7
+			],
+			"properties": {
+				"amount": 14,
+				"kind": 0
+			},
+			"scene": "scenes/ammo_pickup.tscn",
+			"script": "scripts/pickup.gd",
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.34202,
+				0.0,
+				-0.93969
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.93969,
+				0.0,
+				0.34202
+			],
+			"path": "AmmoPickup2",
+			"position": [
+				1.4,
+				0.72,
+				-7.0
+			],
+			"properties": {
+				"amount": 14,
+				"kind": 0
+			},
+			"scene": "scenes/ammo_pickup.tscn",
+			"script": "scripts/pickup.gd",
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"path": "MedicalPickup",
+			"position": [
+				-1.65,
+				0.86,
+				-15.0
+			],
+			"properties": {
+				"amount": 50,
+				"kind": 1
+			},
+			"scene": "scenes/medical_pickup.tscn",
+			"script": "scripts/pickup.gd",
+			"type": "StaticBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Ghoul",
+			"position": [
+				0.6,
+				0.02,
+				-18.3
+			],
+			"properties": {
+				"collision_layer": 4,
+				"collision_mask": 7,
+				"damage": 20,
+				"max_health": 100,
+				"run_speed": 3.6,
+				"walk_speed": 1.1
+			},
+			"scene": "scenes/ghoul.tscn",
+			"script": "scripts/ghoul.gd",
+			"type": "CharacterBody3D"
+		},
+		{
+			"basis_x": [
+				0.5,
+				0.0,
+				0.86603
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				-0.86603,
+				0.0,
+				0.5
+			],
+			"path": "Ghoul2",
+			"position": [
+				2.2,
+				0.02,
+				-28.5
+			],
+			"properties": {
+				"collision_layer": 4,
+				"collision_mask": 7,
+				"damage": 20,
+				"max_health": 100,
+				"run_speed": 3.6,
+				"walk_speed": 1.1
+			},
+			"scene": "scenes/ghoul.tscn",
+			"script": "scripts/ghoul.gd",
+			"type": "CharacterBody3D"
+		},
+		{
+			"basis_x": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"basis_y": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"basis_z": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"path": "Player",
+			"position": [
+				0.0,
+				0.02,
+				-1.2
+			],
+			"properties": {
+				"collision_layer": 2,
+				"collision_mask": 5
+			},
+			"scene": "scenes/player.tscn",
+			"script": "scripts/player.gd",
+			"type": "CharacterBody3D"
+		},
+		{
+			"path": "Ambience",
+			"properties": {
+				"bus": "World",
+				"stream": "assets/audio/ambience/abandoned_passages_loop.ogg",
+				"volume_db": -14.0
+			},
+			"type": "AudioStreamPlayer"
+		}
+	],
+	"source": "res://scenes/test_corridor.tscn"
+}
