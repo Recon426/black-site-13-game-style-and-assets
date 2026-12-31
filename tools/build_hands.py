@@ -206,6 +206,7 @@ for b, h in HEAD.items(): e = ad.edit_bones.new(b); e.head = h; e.tail = Vector(
 for b, p in PAR.items():
     if p: ad.edit_bones[b].parent = ad.edit_bones[p]
 bpy.ops.object.mode_set(mode='OBJECT')
+HOLD = tf((.050, .37, -.168), (1, 0, 2.5))              # where the pistol is held at rest
 def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, hr=None, loose=None, stack=0, lsh=(0, 0, 0)):
     """w: pistol. hl, pl: left hand matrix and finger pose. hr: right hand, when it is not on the pistol. loose: a round in the hand. lsh: moves the left shoulder. Returns each bone's movement from rest, in camera space."""
     X = {'root': np.eye(4), 'weapon': w}
@@ -213,11 +214,13 @@ def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, hr=None, loo
         Ki = np.linalg.inv(K4(s)); M = G @ Ki; X['hand.' + s] = M
         for n, c in fk(pose).items(): X[f'{n}.{s}'] = G @ c @ Ki
         sg = 1 if s == 'R' else -1; wr = G[:3, 3]; sh = np.array([.21 * sg, -.10, -.30]) + (np.asarray(lsh, float) if s == 'L' else 0); d = wr - sh; mx = (L1 + L2) * .985
+        H = HOLD @ GS; two = 0 if s == 'R' else max(0, 1 - np.linalg.norm(wr - H[:3, 3]) / .35) * max(0, 1 - math.degrees(math.acos(np.clip((np.trace(H[:3, :3].T @ G[:3, :3]) - 1) / 2, -1, 1))) / 100); two = two * two * (3 - 2 * two); sh = sh + np.array([-.09, 0, .04]) * two; d = wr - sh      # in the normal two-handed hold the left elbow swings out, so the forearm comes in from the side
         if np.linalg.norm(d) > mx: sh = wr - unit(d) * mx; d = wr - sh
-        D = np.linalg.norm(d); a = (L1 * L1 - L2 * L2 + D * D) / (2 * D); hh = math.sqrt(max(0, L1 * L1 - a * a)); n = d / D; pole = np.array([.8 * sg, -.1, -1.]); pole = unit(pole - n * pole.dot(n)); el = sh + n * a + pole * hh
+        D = np.linalg.norm(d); a = (L1 * L1 - L2 * L2 + D * D) / (2 * D); hh = math.sqrt(max(0, L1 * L1 - a * a)); n = d / D; pole = np.array([.8 * sg, -.1, -1.]) * (1 - two) + np.array([-1.2, 0, -.25]) * two; pole = unit(pole - n * pole.dot(n)); el = sh + n * a + pole * hh
         def aim(b, p0, p1, up):   # rest: along +Y, back of the hand along +Z
             y = unit(p1 - p0); z = unit(up - y * y.dot(up)); x = np.cross(y, z); m = np.eye(4); m[:3, :3] = np.array([x, y, z]).T; m[:3, 3] = p0; return m @ T4(-np.asarray(HEAD[b]))
-        back = M[:3, :3] @ np.array([0, 0, 1.]); X['forearm.' + s] = aim('forearm.' + s, el, wr, back)
+        back = M[:3, :3] @ np.array([0, 0, 1.]); h_ = M[:3, 1]; y = unit(wr - el); v_ = np.cross(h_, y); back = back + np.cross(v_, back) + np.cross(v_, np.cross(v_, back)) / max(.05, 1 + h_.dot(y));      # the wrist bends but never twists: the back of the hand is carried straight over to the forearm
+        X['forearm.' + s] = aim('forearm.' + s, el, wr, back)
         y = unit(el - sh); tw = unit(back - y * y.dot(back)); X['upper_arm.' + s] = aim('upper_arm.' + s, sh, el, tw)
     p = np.asarray(HEAD['trigger']); m1 = w if mag is None else mag
     m2 = w @ T4((0, -.3, -1.5)) if mag2 is None else mag2; X.update(slide=w @ T4((0, -slide, 0)), magazine=m1, magazine2=m2, stack=m2 @ T4(AX * -stack * PITCH), loose_round=w @ T4((0, -.3, -1.5)) if loose is None else loose, trigger=w @ about(p, (1, 0, 0), trig), muzzle=w, beam=w)
@@ -256,7 +259,7 @@ def put(name, V, T, uv, mats, groups, slot=None):
         for k in np.where(w > .004)[0]: g.add([int(k)], float(w[k]), 'REPLACE')
     me.shade_smooth(); bind(o); return o
 GL_ = np.load(SRC + 'glove.npz'); GS_ = np.load(SRC + 'glove_skin.npz'); KEEP = GS_['keep']; TUCK = HP - nrm * (np.clip((GS_['edge'] + .4) / 2.4, 0, 1) * .0019)[:, None]          # skin sinks a little where the glove covers it, so it never pokes through the hem
-GL_ = GL_      # tools/build_gloves.py, tools/build_sleeves.py
+_k = np.clip((-TUCK[:, 0] - .014) / .014, 0, 1)[:, None]; _q = np.array([HP[HP[:, 0] < -.02][:, k].mean() for k in (1, 2)]); TUCK[:, 1:] = _q + (TUCK[:, 1:] - _q) * (1 - .30 * _k)      # and gets thinner inside the sleeve, for the same reason
 for s in 'RL':
     wg = lambda W: {f'{n}.{s}': W[:, i] for i, n in enumerate(NAMES)}; fl = (lambda a: a[:, ::-1]) if s == 'R' else (lambda a: a)
     put('Glove_' + s, ap(K4(s), GL_['V'].astype(float)), fl(GL_['T']), fl(GL_['uv']), [GLOVE, PADS], wg(GL_['W']), GL_['mat'])
@@ -265,6 +268,7 @@ for s in 'RL':
     bpy.context.view_layer.objects.active = o; o.modifiers.move(0, 0); dm = o.modifiers.new('d', 'DECIMATE'); dm.ratio = 2400 / len(t); o.modifiers.move(1, 0); bpy.ops.object.modifier_apply(modifier='d'); clean(o); o.data.shade_smooth()
     # jacket sleeve, simulated as a left arm; the right one is mirrored
     q = np.load(SRC + f'sleeve_{s}.npz'); V = q['V'].astype(float) * ([-1, 1, 1] if s == 'R' else [1, 1, 1]); e = np.clip((-V[:, 1] - (L2 - .05)) / .10, 0, 1); e = e * e * (3 - 2 * e)
+    c = np.clip((V[:, 1] + .13) / .10, 0, 1); c = c * c * (3 - 2 * c); V = V * np.stack([1 - .17 * c, 1 + 0 * c, 1 - .17 * c], 1) + np.outer(c, (0, .017 if s == 'L' else .031, 0))      # snug cuff, down to the glove: only a strip of skin shows
     put('Sleeve_' + s, V + WRIST[s], fl(q['T']), fl(q['uv']), [texmat('Sleeve_' + s, f'sleeve_{s}.jpg', f'sleeve_{s}_n.jpg', f'sleeve_{s}_orm.jpg')], {'forearm.' + s: 1 - e, 'upper_arm.' + s: e})
     print('ARM', s, {n: len(bpy.data.objects[f'{n}_{s}'].data.polygons) for n in ('Glove', 'Hand', 'Sleeve')})
 bpy.ops.object.select_all(action='DESELECT')

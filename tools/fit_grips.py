@@ -2,7 +2,7 @@
 What a proper two-handed, thumbs-forward grip looks like (shooting instructors and service manuals agree on these points):
  firing hand   web pushed up into the beavertail, palm on the back strap, barrel in line with the forearm, middle finger tight under the
                trigger guard, pad of the index finger on the trigger, thumb forward and below the slide and slide stop
- support hand  wrist turned down, palm filling the bare left grip panel, index finger up under the trigger guard, fingers layered over the
+ support hand  wrist flat against the firing hand and the forearm coming in from the side (after the owner's own video), palm filling the bare left grip panel, index finger up under the trigger guard, fingers layered over the
                firing fingers, thumb forward on the frame, ahead of and below the firing thumb; neither thumb behind or on the slide
 """
 exec(open(ROOT + 'tools/fit_tools.py').read())
@@ -29,9 +29,9 @@ def support(m, pose, X, J, F):
     i = J['index']; c = dict(guard=.7 * near(F, np.concatenate([ap(m @ X[f'index{k}'], UPP['index', k]) for k in (1, 2)])) + .03 * (1000 * (GUARD[2] - .009 - i[1:3, 2].mean())) ** 2 + .015 * max(0, 1000 * (i[1:3, 1].max() - wp(262, 0)[1])) ** 2)
     c['heel'] = .05 * mm(ap(m, (.030, .006, .034)), wp(384, 222, -29)) ** 2      # heel of the palm on the bare rear part of the left panel
     c['panel'] = 1.2 * np.abs(look(FG, REAR(m)) * 1000).mean(); f = m[:3, 0]
-    c['wrist'] = 25 * (np.degrees(math.atan2(f[2], math.hypot(f[0], f[1]))) + 35) ** 2 / 300; t = J['thumb']; d = unit(t[3] - t[1]); c['thumb'] = 50 * (1 - d.dot(unit((.02, 1, .10)))) + .03 * mm(ap(m @ X['thumb3'], padof('thumb')), wp(222, 157, -27)) ** 2 + 3 * np.maximum(0, (t[:, 2] - wp(0, 154)[2]) * 1000).sum()
+    c['wrist'] = 25 * (np.degrees(math.atan2(f[2], math.hypot(f[0], f[1]))) + 16) ** 2 / 150 + 25 * (np.degrees(math.atan2(f[0], f[1])) - 34) ** 2 / 150; t = J['thumb']; d = unit(t[3] - t[1]); c['thumb'] = 50 * (1 - d.dot(unit((.02, 1, .10)))) + .03 * mm(ap(m @ X['thumb3'], padof('thumb')), wp(222, 157, -27)) ** 2 + 3 * np.maximum(0, (t[:, 2] - wp(0, 154)[2]) * 1000).sum()
     b = ap(m, BODY); c['below thumb'] = 4 * (np.maximum(0, b[:, 2] - wp(0, 156)[2]) * 1000).mean(); return c          # the firing thumb rests on top
-f0 = unit((.35, .72, -.55)); c0 = np.array([.9, -.42, 0]); c0 = unit(c0 - f0 * f0.dot(c0)); GS = np.eye(4); GS[:3, :3] = np.array([f0, np.cross(c0, f0), c0]).T; GS[:3, 3] = wp(345, 242, -34) - GS[:3, :3] @ np.array([.05, 0, .012])
+f0 = unit((.54, .80, -.28)); c0 = np.array([.9, -.42, 0]); c0 = unit(c0 - f0 * f0.dot(c0)); GS = np.eye(4); GS[:3, :3] = np.array([f0, np.cross(c0, f0), c0]).T; GS[:3, 3] = wp(345, 242, -34) - GS[:3, :3] @ np.array([.05, 0, .012])
 GS, PS = fit('support', FR, GS, {**{g: [0, 15, 20, 10] for g in FING[1:]}, 'thumb': [-10, -15, -5, -5]}, support, touch=dict(index=1, middle=1, ring=1, pinky=1), soft=.002); PS = {g: list(map(float, v)) for g, v in PS.items()}
 # ---- firing thumb pressing the slide stop down
 STOPP = wp(319, 123, -32)
