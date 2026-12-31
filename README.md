@@ -44,6 +44,7 @@ To make a Windows build, use Project > Export > Windows. Godot offers to downloa
 - `python3 tools/cut_pistol_sounds.py <folder>` cuts the pistol handling sounds from the phone recordings (not stored here). Their timing is `CUES` in `scripts/player.gd`.
 - `python3 tools/check_glb.py <file.glb>` lists broken triangles in a model.
 - `python3 tools/build_arms.py gloved` (or `bare`) rebuilds the earlier arms (hand-held flashlight), which are kept but not used. Needs `bpy`.
+- `python3 tools/make_shot_sounds.py <folder>` makes the indoor and outdoor shots from CC0 recordings (not stored here).
 - `godot --headless --fixed-fps 60 --script tools/playtest.gd -- fight` plays the level. Also try `door`, `fuzz` and `ammo` (the rules of the pistol, below).
 - `python3 tools/set_export_filter.py` updates which assets go into exported builds. Run it after a scene or script starts using a new asset, or the exported game will miss it.
 - `cd web_version && npm install && npm run build` writes `build/black_site_13_play.html`. Needs `ffmpeg`.
@@ -54,8 +55,9 @@ There is no ammunition on screen. Rounds live in magazines of seven, and one mor
 
 - The player starts with one round chambered, six in the pistol and two full magazines.
 - Brass in a numbered hole on the back of the magazine means that round is there. The orange block under the last round is the follower.
-- After the last shot the slide stays back, and the trigger does nothing. Reloading drops the empty magazine on the floor, where it can be picked up again.
+- After the last shot the slide stays back, and the trigger does nothing. In a reload the left hand takes the empty magazine out and puts it away on the belt, then brings up the fresh one. No magazine is ever lost.
 - If the fresh magazine is empty too, the slide closes on an empty chamber. The trigger then clicks once, and is dead until the slide moves again.
+- Shots sound different under a roof and in the open. The game looks for a ceiling above the player.
 - Ammunition found in the level is loose, and has to be pressed into magazines. The pistol is put away and its light points down while that happens.
 
 The rules are in `scripts/player.gd`; the browser copy has its own in `web_version/game.js`.

@@ -29,7 +29,8 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | `decals/bullet` | musdasch, https://opengameart.org/content/bullet-decal |
 | `animations` | Quaternius, https://quaternius.com (Universal Animation Library 1 and 2, free tier) |
 | `vfx/particles`, `ui`, `audio/ui` | Kenney, https://kenney.nl (copies from opengameart.org) |
-| `audio/pistol/m1911_shot_*` | The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (cut into single shots) |
+| `audio/pistol/shot_indoor_*`, `shot_outdoor_*` | The Free Firearm Sound Library (CC0), Walther PPQ takes, https://opengameart.org/content/the-free-firearm-sound-library . Echo added by `tools/make_shot_sounds.py` |
+| `audio/pistol/m1911_shot_*` (not used by the game now) | The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (cut into single shots) |
 | `audio/pistol/pistol_reload_layer.wav` (not used by the game now) | zer0_sol, https://opengameart.org/content/handgun-reload-sound-effect |
 | `audio/pistol/load_round`, `reload_mag_in`, `reload_mag_out`, `reload_slide`, `dry_fire` | The owner's own recordings, cut by `tools/cut_pistol_sounds.py`: no credit needed |
 | `audio/ghoul/creature`, `audio/ambience/loops` | rubberduck, https://opengameart.org/content/80-cc0-creature-sfx and https://opengameart.org/content/30-cc0-sfx-loops |

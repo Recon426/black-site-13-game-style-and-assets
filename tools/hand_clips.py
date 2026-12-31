@@ -57,25 +57,37 @@ def reload_tactical(f):
     if .60 <= t < .68: old = w @ T4(curve(k['at'], t))
     return dict(w=w, hl=T4(swing) @ mix(w @ GS, M @ GL, u), pl=blend((PS, (1 - u) * (1 - op)), (L, u * (1 - op)), (OPENP, op + 1e-6)), pr={**PR, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]}, mag=old, mag2=new)
 
-# 2 and 3. Magazine empty, slide locked back: the old magazine drops free on its own.
+# 2 and 3. Magazine empty, slide locked back. After the owner's own video the left hand opens under the grip, takes the empty magazine down
+# to the belt while the pistol comes back to the middle, and only then brings up the fresh one. BELT_TIME is what that adds before the fresh one.
+BELT_TIME = 1.5
 def reload_empty(f, k):
-    t = f / 30; w, h, o = reload_pose(t, k); d = max(0, t - k['drop']); fall = min(1.6, 6.5 * d * d + .25 * d)
-    old = w @ SL((0, 0, -fall)) @ T4(MB) @ R4((1, 0, 0), -min(40, 90 * max(0, d - .12))) @ T4(-MB)
-    return dict(o, mag=old, mag2=None if t < .20 else (w if t >= k['in'] else h), slide=one([(0, SLIDE_LOCK), (k['snap'], SLIDE_LOCK), (k['snap'] + .05, 0)], t))
+    t = f / 30; w, h, o = reload_pose(t, k)
+    return dict(o, mag=h if t < 1.1 else w @ T4((0, -.3, -1.5)), mag2=None if t < 1.1 else (w if t >= k['in'] else h), slide=one([(0, SLIDE_LOCK), (k['snap'], SLIDE_LOCK), (k['snap'] + .05, 0)], t))
+def put_away_first(k, start):
+    """Puts the shared first half in front of a reload whose fresh magazine leaves the belt at `start` seconds."""
+    WAIT, WR_ = np.array([.004, -.030, -.004]), np.array([5, 5, 14])
+    first = dict(gun=[(0, z3), (.10, (.006, -.01, .015)), (.32, Q), (.46, Q + (0, 0, .004)), (.56, Q + (.002, 0, .012)), (.74, Q + (0, 0, .008)), (1.02, WAIT), (1.24, WAIT + (0, 0, -.003)), (1.42, WAIT)],
+        rot=[(0, z3), (.10, (6, 4, 6)), (.32, QR), (.46, QR + (2, 1, 1)), (.56, QR + (4, 2, 2)), (.74, QR + (2, 1, 2)), (1.02, WR_), (1.24, WR_ + (.8, 0, .5)), (1.42, WR_)],
+        hold=[(0, z3), (.42, z3), (.52, (0, 0, -.022)), (.64, (0, 0, -.085)), (.72, (-.006, 0, -.128)), (.82, (-.055, .010, -.190)), (1.00, FAR)], tip=[(.70, 0), (.84, 10), (1.00, 30)],
+        away=[(0, 0), (.02, 0), (.30, 1)], push=[(0, .058), (.34, .058), (.48, 0)], open=[(0, 0), (.07, .75), (.20, .9), (.38, .9), (.50, 0)], thumb=[(0, 0)], finger=[(0, 0), (.12, 1)])
+    out = {a: k[a] + BELT_TIME for a in ('snap', 'in')}
+    for a, keys in k.items():
+        if a not in out: out[a] = first[a] + [(t + BELT_TIME, v) for t, v in keys if t >= start]
+    return out
 Q, QR = np.array([.045, -.065, .092]), np.array([40, 22, 42])
-SPEED = dict(drop=.30, snap=.96, **{'in': .82},
+SPEED = put_away_first(dict(snap=.96, **{'in': .82},
     gun=[(0, z3), (.10, (.006, -.01, .015)), (.33, Q), (.62, Q + (0, 0, .006)), (.78, Q + (0, 0, .002)), (.86, Q + (-.004, 0, .014)), (.98, Q * .55), (1.14, z3), (1.4, z3)],
     rot=[(0, z3), (.10, (6, 4, 6)), (.33, QR), (.62, QR + (3, 2, 2)), (.78, QR + (2, 2, 1)), (.86, QR + (5, 2, -2)), (.98, QR * .5), (1.14, z3), (1.4, z3)],
     hold=[(.26, FAR), (.52, (-.11, .02, -.19)), (.645, (-.040, .008, -.142)), (.71, (-.001, 0, -.112)), (.75, (0, 0, -.075)), (.82, z3), (.90, z3)],
     tip=[(.26, 30), (.62, 7), (.74, 0), (1, 0)], away=[(0, 0), (.02, 0), (.25, 1), (.90, 1), (1.16, 0)], push=[(.80, 0), (.90, .012), (1.0, .018)],
-    open=[(0, 0), (.07, .75), (.16, .5), (.26, 0), (.82, 0), (.95, .6), (1.16, 0)], finger=[(0, 0), (.12, 1), (1.0, 1), (1.2, 0)])
+    open=[(0, 0), (.07, .75), (.16, .5), (.26, 0), (.82, 0), (.95, .6), (1.16, 0)], finger=[(0, 0), (.12, 1), (1.0, 1), (1.2, 0)]), .26)
 E3, ER = np.array([.060, -.070, .112]), np.array([50, 24, 50])
-STOP = dict(drop=.24, snap=1.14, **{'in': .88},
+STOP = put_away_first(dict(snap=1.14, **{'in': .88},
     gun=[(0, z3), (.09, (.006, -.01, .015)), (.25, Q), (.46, E3), (.70, E3 + (0, 0, .004)), (.84, E3 + (0, 0, 0)), (.92, E3 + (-.004, 0, .014)), (.99, Q + (-.004, 0, -.030)), (1.08, Q + (-.010, 0, -.040)), (1.17, Q * .8 + (-.006, 0, -.042)), (1.25, Q * .3 + (0, 0, -.018)), (1.36, z3), (1.7, z3)],
     rot=[(0, z3), (.09, (6, 4, 6)), (.25, QR), (.46, ER), (.70, ER + (2, 2, 2)), (.84, ER + (1, 2, 0)), (.92, ER + (5, 2, -2)), (.99, QR + (5, 1, 2)), (1.08, QR + (4, 0, 0)), (1.17, QR * .85), (1.25, QR * .3), (1.36, z3), (1.7, z3)],
     hold=[(.28, FAR), (.56, (-.12, .02, -.20)), (.695, (-.042, .008, -.144)), (.76, (-.001, 0, -.112)), (.80, (0, 0, -.078)), (.88, z3), (1.0, z3)],
     tip=[(.28, 30), (.68, 7), (.79, 0), (1, 0)], away=[(0, 0), (.02, 0), (.24, 1), (.97, 1), (1.24, 0)], push=[(.86, 0), (.96, .012), (1.06, .018)],
-    open=[(0, 0), (.07, .75), (.16, .5), (.28, 0), (.88, 0), (1.02, .6), (1.24, 0)], thumb=[(.98, 0), (1.10, 1), (1.18, 1), (1.32, 0)], finger=[(0, 0), (.12, 1), (1.2, 1), (1.4, 0)])
+    open=[(0, 0), (.07, .75), (.16, .5), (.28, 0), (.88, 0), (1.02, .6), (1.24, 0)], thumb=[(.98, 0), (1.10, 1), (1.18, 1), (1.32, 0)], finger=[(0, 0), (.12, 1), (1.2, 1), (1.4, 0)]), .28)
 
 
 # 4. Looking at the magazine: it comes out, turns its numbered back to the eyes, and goes in again.
@@ -127,6 +139,6 @@ def rack(f):
 def dry(f, n=8):
     k = [0, .5, 1, .9, .6, .3, .1, 0, 0][f]; return both(np.array([0, 0, -.0012]) * k, np.array([-.35, .1, 0]) * k, trig=-14 * k, pr={**PR, 'index': [PR['index'][0]] + [a + 14 * k * c for a, c in zip(PR['index'][1:], (.15, .35, .2))]})
 
-for name, n, fn in [('idle', 90, idle), ('walk', 30, walk), ('sprint', 20, sprint), ('draw', 16, draw), ('fire', 10, fire), ('reload_tactical', 88, reload_tactical), ('reload_speed', 42, lambda f: reload_empty(f, SPEED)), ('reload_slide_stop', 51, lambda f: reload_empty(f, STOP)),
+for name, n, fn in [('idle', 90, idle), ('walk', 30, walk), ('sprint', 20, sprint), ('draw', 16, draw), ('fire', 10, fire), ('reload_tactical', 88, reload_tactical), ('reload_speed', 87, lambda f: reload_empty(f, SPEED)), ('reload_slide_stop', 96, lambda f: reload_empty(f, STOP)),
                     ('mag_check', 88, mag_check), ('load_in', 25, load_in), ('load_round', 30, load_round), ('load_next', 28, load_next), ('load_out', 27, load_out), ('rack', 28, rack), ('dry', 8, dry)]:
     clip(name, n, fn)

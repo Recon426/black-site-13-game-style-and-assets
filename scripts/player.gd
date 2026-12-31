@@ -22,20 +22,23 @@ const SLIDE_LOCK := 0.032
 const MAX_BULLET_HOLES := 30
 # From one round to the next inside a magazine, in the space of its bones.
 const ROUND_STEP := Vector3(0.0, -0.002817, -0.009391)
-# Where the magazine model sits on the magazine bone.
-const MAGAZINE_ON_BONE := Transform3D(
-	Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), Vector3(0.0, 0.023055, 0.10653)
-)
 const HIDDEN := Vector3.ONE * 0.0001
 
 const LAYER_WORLD := 1
 const LAYER_GHOUL := 4
 
-const SHOTS: Array[AudioStream] = [
-	preload("res://assets/audio/pistol/m1911_shot_01.wav"),
-	preload("res://assets/audio/pistol/m1911_shot_02.wav"),
-	preload("res://assets/audio/pistol/m1911_shot_05.wav"),
+const SHOTS_INDOORS: Array[AudioStream] = [
+	preload("res://assets/audio/pistol/shot_indoor_1.wav"),
+	preload("res://assets/audio/pistol/shot_indoor_2.wav"),
+	preload("res://assets/audio/pistol/shot_indoor_3.wav"),
 ]
+const SHOTS_OUTDOORS: Array[AudioStream] = [
+	preload("res://assets/audio/pistol/shot_outdoor_1.wav"),
+	preload("res://assets/audio/pistol/shot_outdoor_2.wav"),
+	preload("res://assets/audio/pistol/shot_outdoor_3.wav"),
+]
+# Nothing overhead within this distance means the player is outdoors.
+const CEILING_REACH := 30.0
 const STEPS: Array[AudioStream] = [
 	preload("res://assets/audio/player/footsteps/owlish_hard_footstep1.ogg"),
 	preload("res://assets/audio/player/footsteps/owlish_hard_footstep2.ogg"),
@@ -51,14 +54,14 @@ const PICK_UP: AudioStream = preload("res://assets/audio/pickups/loose_rounds.og
 # Seconds into each clip at which its sounds play.
 const CUES := {
 	&"reload_tactical": [[0.585, MAG_OUT], [1.48, MAG_IN]],
-	&"reload_speed": [[0.295, MAG_OUT], [0.7, MAG_IN], [0.965, SLIDE_SOUND]],
-	&"reload_slide_stop": [[0.225, MAG_OUT], [0.76, MAG_IN], [1.155, SLIDE_SOUND]],
+	&"reload_speed": [[0.45, MAG_OUT], [2.2, MAG_IN], [2.465, SLIDE_SOUND]],
+	&"reload_slide_stop": [[0.45, MAG_OUT], [2.26, MAG_IN], [2.655, SLIDE_SOUND]],
 	&"mag_check": [[0.325, MAG_OUT], [2.3, MAG_IN]],
 	&"load_round": [[0.14, LOAD_ROUND]],
 	&"rack": [[0.53, SLIDE_SOUND]],
 }
-# When an empty magazine drops out of the grip.
-const DROP_TIME := {&"reload_speed": 0.3, &"reload_slide_stop": 0.24}
+# The reloads that close the slide themselves. They take turns.
+const EMPTY_RELOADS: Array[StringName] = [&"reload_speed", &"reload_slide_stop"]
 const RACK_RELEASE := 0.53
 const LOAD_SWAP := 0.47
 const LOADING_LIGHT_ANGLE := -0.5
@@ -233,11 +236,6 @@ func add_ammo(amount: int) -> void:
 		_hud.call("show_message", "Loose rounds. Press T to load them into your magazines", 5.0)
 
 
-func add_magazine(rounds: int) -> void:
-	spares.append(rounds)
-	_play_pistol(PICK_UP)
-
-
 func heal(amount: int) -> void:
 	health = mini(100, health + amount)
 	_update_hud()
@@ -273,7 +271,8 @@ func _fire() -> void:
 		_slide_locked = true
 	_shown[0] = magazine
 	_shot_audio.pitch_scale = randf_range(0.96, 1.04)
-	_play(_shot_audio, SHOTS[randi() % SHOTS.size()])
+	var shots := SHOTS_INDOORS if is_indoors() else SHOTS_OUTDOORS
+	_play(_shot_audio, shots[randi() % shots.size()])
 	_head.rotation.x = minf(1.45, _head.rotation.x + 0.018)
 	_play_clip(&"fire", 0.0)
 	_muzzle_flash()
@@ -281,6 +280,15 @@ func _fire() -> void:
 	get_tree().call_group("ghouls", "hear_noise", global_position, 30.0)
 	await get_tree().create_timer(FIRE_DELAY).timeout
 	_can_fire = true
+
+
+## True when there is a roof overhead. It decides how a gunshot sounds.
+func is_indoors() -> bool:
+	var from := _camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * CEILING_REACH, LAYER_WORLD)
+	query.exclude = [get_rid()]
+	query.hit_back_faces = true
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _hit_scan() -> void:
@@ -361,29 +369,16 @@ func _reload() -> void:
 	_busy = false
 
 
-## The slide is back: the empty magazine drops, and the fresh one goes in before the slide closes.
+## The slide is back: the empty magazine goes to the belt, and the fresh one goes in before the slide closes.
 func _reload_empty(fresh: int) -> void:
-	# The two empty reloads take turns.
-	var clip := &"reload_speed" if _empty_reloads % 2 == 0 else &"reload_slide_stop"
+	var clip := EMPTY_RELOADS[_empty_reloads % 2]
 	_empty_reloads += 1
-	_drop_magazine(DROP_TIME[clip], magazine)
 	await _play_whole(clip, 0.08)
-	magazine = fresh
-	_close_slide()
-
-
-func _drop_magazine(seconds: float, rounds: int) -> void:
-	await get_tree().create_timer(seconds).timeout
 	if dead:
 		return
-	var bone: int = _magazine_bones[0]["body"]
-	var pose := _skeleton.global_transform * _skeleton.get_bone_global_pose(bone)
-	_shown[0] = -1
-	var dropped := DroppedMagazine.create(rounds)
-	get_parent().add_child(dropped)
-	dropped.global_transform = (pose * MAGAZINE_ON_BONE).orthonormalized()
-	dropped.linear_velocity = velocity + Vector3.DOWN * 0.4
-	dropped.angular_velocity = global_basis.x * 1.5
+	spares.append(magazine)
+	magazine = fresh
+	_close_slide()
 
 
 ## The slide runs forward: it sets the striker and takes a round if the magazine has one.
@@ -522,7 +517,7 @@ func _play_cue(seconds: float, sound: AudioStream, id: int) -> void:
 
 ## Runs after each animation step: holds the slide open and shows the rounds that are left.
 func _finish_pose() -> void:
-	if _slide_locked and not DROP_TIME.has(StringName(_anim.current_animation)):
+	if _slide_locked and not EMPTY_RELOADS.has(StringName(_anim.current_animation)):
 		# After the last shot the slide stays back until something releases it.
 		var open := _skeleton.get_bone_rest(_slide_bone).origin + Vector3.DOWN * SLIDE_LOCK
 		open.y = minf(open.y, _skeleton.get_bone_pose_position(_slide_bone).y)
@@ -620,11 +615,6 @@ func _interact_target() -> Node3D:
 		var collider: Node3D = hit["collider"]
 		if collider.has_method("interact"):
 			return collider
-		to = hit["position"]
-	# A magazine on the floor is small, so looking near it is enough.
-	for magazine_on_floor: Node3D in get_tree().get_nodes_in_group(DroppedMagazine.GROUP):
-		if magazine_on_floor.global_position.distance_to(to) < 0.35:
-			return magazine_on_floor
 	return null
 
 
