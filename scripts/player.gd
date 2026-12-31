@@ -60,11 +60,11 @@ const CUES := {
 	&"reload_slide_stop": [[0.45, MAG_OUT], [2.26, MAG_IN], [2.655, SLIDE_SOUND]],
 	&"mag_check": [[0.325, MAG_OUT], [2.3, MAG_IN]],
 	&"load_round": [[0.14, LOAD_ROUND]],
-	&"rack": [[0.53, SLIDE_SOUND]],
+	&"rack": [[0.79, SLIDE_SOUND]],
 }
 # The reloads that close the slide themselves. They take turns.
 const EMPTY_RELOADS: Array[StringName] = [&"reload_speed", &"reload_slide_stop"]
-const RACK_RELEASE := 0.53
+const RACK_RELEASE := 0.79
 const LOAD_SWAP := 0.47
 const LOADING_LIGHT_ANGLE := -0.5
 const SPILL_ENERGY := 0.22

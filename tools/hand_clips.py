@@ -129,16 +129,20 @@ def load_out(f):
     t = f / 30; d = smooth(t / .36); m = mix(loading(0), BELT @ LOADM, d); w = mix(HOLST, tf(WP, WR), smooth((t - .24) / .46)); k = smooth(t / .22); b = smooth((t - .40) / .46)
     return dict(w=w, hl=m @ GW if t < .40 else mix(BELT @ LOADM @ GW, w @ GS, b), pl=blend((PW, 1 - k), (OPENP, k * (1 - b) + 1e-6), (PS, b)), mag2=m if t < .38 else None, hr=mix(POCKET @ SEATED, w @ GR, k), pr=blend((PN, 1 - k), (PR, k + 1e-6)))
 
-# 6. Racking the slide over the top, after the first reference's fourth reload.
-KQ, KR = np.array([.040, -.030, .000]), np.array([26, 10, 6]); GO = about(wp(378, 82), (0, 0, 1), -20) @ GO
-RCK = dict(gun=[(0, z3), (.24, KQ), (.36, KQ), (.50, KQ + (.004, -.012, -.004)), (.56, KQ + (0, .008, .004)), (.68, KQ * .7), (.92, z3)], rot=[(0, z3), (.24, KR), (.50, KR + (2, 0, 1)), (.56, KR + (-3, 0, 0)), (.68, KR * .7), (.92, z3)],
-    on=[(0, 0), (.02, 0), (.29, 1), (.54, 1), (.90, 0)], slide=[(.35, 0), (.50, .037), (.525, .037), (.565, 0)], follow=[(.35, 0), (.50, .037), (.60, .075)], open=[(0, 0), (.08, .8), (.20, .6), (.31, 0), (.515, 0), (.57, .7), (.78, .5), (.92, 0)], finger=[(0, 0), (.12, 1), (.72, 1), (.92, 0)])
+# 6. Racking the slide, after the owner's own video: the left hand lets go, comes up on the left and lies level across the slide, thumb nearest
+# the player; it pulls straight back, lets the slide go, then opens and circles down the left side into the two-handed hold.
+KQ, KR = np.array([.004, -.040, .034]), np.array([5, 2, 7])
+RCK = dict(gun=[(0, z3), (.34, KQ), (.54, KQ), (.70, KQ + (.012, -.022, .012)), (.79, KQ + (.012, -.024, .012)), (.86, KQ + (.003, .002, .002)), (1.02, KQ), (1.40, z3), (1.6, z3)],
+    rot=[(0, z3), (.34, KR), (.54, KR), (.70, KR + (3, 3, 2)), (.79, KR + (3, 3, 2)), (.86, KR + (-3, 0, 0)), (1.02, KR), (1.40, z3), (1.6, z3)],
+    on=[(0, 0), (.03, 0), (.36, 1), (.86, 1), (1.24, 0)], slide=[(.54, 0), (.70, .037), (.785, .037), (.825, 0)], follow=[(.54, 0), (.70, .037), (.785, .037), (.92, .046), (1.2, .02)],
+    off=[(0, z3), (.12, (-.075, -.015, -.010)), (.25, (-.080, -.010, .060)), (.36, (-.014, 0, .032)), (.44, z3), (.79, z3), (.90, (-.022, 0, .026)), (1.02, (-.080, 0, .012)), (1.16, (-.085, .005, -.015)), (1.28, (-.045, .005, -.010)), (1.42, z3)],
+    open=[(0, 0), (.08, .7), (.26, .55), (.44, 0), (.785, 0), (.86, .5), (1.05, .9), (1.24, .7), (1.44, 0)], finger=[(0, 0), (.12, 1), (1.30, 1), (1.50, 0)])
 def rack(f):
-    t = f / 30; k = RCK; w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); u = one(k['on'], t); op = one(k['open'], t); over = np.array([-.075, -.020, .030]) * 4 * u * (1 - u)
-    return dict(w=w, lsh=np.array([-.24, .30, -.10]) * u, slide=one(k['slide'], t), hl=T4(over) @ mix(w @ GS, w @ T4((0, -one(k['follow'], t), max(0, t - .52) * .25)) @ GO, u), pl=blend((PS, (1 - u) * (1 - op)), (PO, u * (1 - op)), (OPENP, op + 1e-6)), pr={**PR, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]})
+    t = f / 30; k = RCK; w = tf(WP + curve(k['gun'], t), WR + curve(k['rot'], t)); u = one(k['on'], t); op = one(k['open'], t)
+    return dict(w=w, out=1, slide=one(k['slide'], t), hl=w @ T4(curve(k['off'], t)) @ mix(GS, T4((0, -one(k['follow'], t), 0)) @ GO, u), pl=blend((PS, (1 - u) * (1 - op)), (PO, u * (1 - op)), (OPENP, op + 1e-6)), pr={**PR, 'index': [a + (b - a) * one(k['finger'], t) for a, b in zip(PR['index'], PI)]})
 def dry(f, n=8):
     k = [0, .5, 1, .9, .6, .3, .1, 0, 0][f]; return both(np.array([0, 0, -.0012]) * k, np.array([-.35, .1, 0]) * k, trig=-14 * k, pr={**PR, 'index': [PR['index'][0]] + [a + 14 * k * c for a, c in zip(PR['index'][1:], (.15, .35, .2))]})
 
 for name, n, fn in [('idle', 90, idle), ('walk', 30, walk), ('sprint', 20, sprint), ('draw', 16, draw), ('fire', 10, fire), ('reload_tactical', 88, reload_tactical), ('reload_speed', 87, lambda f: reload_empty(f, SPEED)), ('reload_slide_stop', 96, lambda f: reload_empty(f, STOP)),
-                    ('mag_check', 88, mag_check), ('load_in', 25, load_in), ('load_round', 30, load_round), ('load_next', 28, load_next), ('load_out', 27, load_out), ('rack', 28, rack), ('dry', 8, dry)]:
+                    ('mag_check', 88, mag_check), ('load_in', 25, load_in), ('load_round', 30, load_round), ('load_next', 28, load_next), ('load_out', 27, load_out), ('rack', 46, rack), ('dry', 8, dry)]:
     clip(name, n, fn)

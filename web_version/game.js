@@ -76,7 +76,7 @@ const run=g=>{const n=()=>{const r=g.next();if(!r.done)after(r.value,n)};n()},le
 function*whole(c,blend){playArms(c,blend,true);const id=++cueId;for(const[t,n]of CUES[c]||[])after(t,()=>{if(id===cueId&&!P.dead)sound(n,{d:-4})});yield len(c)}
 const fullest=max=>{let b=-1;P.spares.forEach((n,i)=>{if(n<=max&&(b<0||n>P.spares[b]))b=i});return b};
 function closeSlide(){P.locked=false;P.striker=true;if(P.mag>0){P.mag--;P.chambered=true}P.shown[0]=P.mag}
-function*rack(){playArms('rack',.08,true);const id=++cueId;after(.53,()=>{if(id===cueId&&!P.dead)sound('reload_slide',{d:-4})});yield .53;if(P.dead)return;closeSlide();yield len('rack')-.53}
+function*rack(){playArms('rack',.08,true);const id=++cueId;after(.79,()=>{if(id===cueId&&!P.dead)sound('reload_slide',{d:-4})});yield .79;if(P.dead)return;closeSlide();yield len('rack')-.79}
 function reload(){if(P.loading)P.stop=true;if(P.dead||P.busy)return;run(function*(){
   if(!P.chambered&&P.mag>0){P.busy=true;yield*rack();P.busy=false;return}
   const b=fullest(MAG);if(b<0||(P.spares[b]<=P.mag&&!P.locked))return;P.busy=true;const fresh=P.spares.splice(b,1)[0];P.shown=[P.mag,fresh];

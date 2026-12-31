@@ -1,7 +1,7 @@
 """Fits the hands for handling ammunition and saves tools/hands_source/ammo_grips.npz. Run by:  FIT=1 python3 tools/build_hands.py  (FIT=ammo does only these)
  wrap   left hand round the upper magazine: web on its back, thumb on one side, fingers on the other, front left open for the next round
  pinch  right hand on a round: thumb pad on top of the case, index finger beside it, ready to push it back under the feed lips
- rack   left hand over the top of the slide: palm on the rear serrations, fingers down the right side, thumb towards the player
+ rack   left hand level across the slide from the side, wrist straight: palm over the rear serrations, fingers down the right side, thumb nearest the player
 """
 exec(open(ROOT + 'tools/fit_tools.py').read())
 import time; T0 = time.time(); FM = field(mv, mf)
@@ -22,10 +22,12 @@ def pinch(m, pose, X, J, F):
     c = dict(thumb=.10 * mm(ap(m @ X['thumb3'], padof('thumb')), top + BK * .004) ** 2, index=.06 * mm(ap(m @ X['index3'], padof('index')), on(-36, PS_.slot(0), -8)) ** 2)
     t = J['thumb']; c['flat'] = 25 * (1 - unit(t[3] - t[2]).dot(unit(BK + X_ * -.35 - AX * .15))); f = m[:3, 0]; c['wrist'] = 30 * (1 - f.dot(unit(BK * .55 - X_ * .75 - AX * .1))); c['others'] = .02 * sum((pose[g][1] - 45) ** 2 + (pose[g][2] - 55) ** 2 for g in ('middle', 'ring', 'pinky')) / 6; return c
 keep('N', fit('pinch', FM, start(BK * .55 - X_ * .75, -X_ * .3 - AX * .3 + BK * .6, 'R', R0, (.085, .045, .035)), {'thumb': [0, 5, 5, 5], 'index': [0, 30, 35, 20], **{g: [0, 45, 55, 30] for g in FING[2:]}}, pinch, touch={}, palm=0))
-# ---- rack
-FG = field(gv, gf); TOP = wp(378, 82, 0)
+# ---- rack (after the owner's own video)
+TOP = wp(372, 82, 0); RH = skin_hand(PR, GR); T_ = HT[:, ::-1] if np.einsum('ij,ij->', RH[HT[:, 0]] - RH.mean(0), np.cross(RH[HT[:, 1]] - RH[HT[:, 0]], RH[HT[:, 2]] - RH[HT[:, 0]])) < 0 else HT
+FG = field(gv, gf); FG = np.minimum(FG, np.minimum(field(RH, T_), field(RH + [0, .037, 0], T_)))      # the slide carries the hand back over the firing hand, so it has to clear that at both ends
+LEVEL = unit((.93, .10, .24)); OVER = unit((.22, .05, -.97))
 def rack(m, pose, X, J, F):
-    c = dict(at=.04 * mm(ap(m, (.066, .004, .020)), TOP) ** 2, across=60 * (1 - m[:3, 0].dot(unit(X_ + np.array([0, .22, -.10]))))); t = J['thumb']; c['thumb'] = .02 * mm(ap(m @ X['thumb3'], padof('thumb')), wp(392, 112, -30)) ** 2
-    c['down'] = 25 * sum(1 - unit(J[g][3] - J[g][2]).dot(unit((-.15, 0, -1))) for g in FING[1:]) / 4; return c
-keep('O', fit('rack', FG, start(X_ + np.array([0, .22, -.1]), (0, 0, -1.), 'L', TOP, (.066, .004, .020)), {**{g: [0, 45, 40, 15] for g in FING[1:]}, 'thumb': [0, 10, 10, 5]}, rack, touch=dict(index=1, middle=1, ring=1, pinky=.6), palm=.6))
+    c = dict(at=.03 * mm(ap(m, (.060, .000, .022)), TOP) ** 2, across=160 * (1 - m[:3, 0].dot(LEVEL)), over=60 * (1 - m[:3, 2].dot(OVER))); t = J['thumb']; c['thumb'] = .01 * mm(ap(m @ X['thumb3'], padof('thumb')), wp(396, 58, 12)) ** 2
+    c['down'] = 25 * sum(1 - unit(J[g][3] - J[g][2]).dot(unit((-.10, 0, -1))) for g in FING[1:]) / 4; return c
+keep('O', fit('rack', FG, start(LEVEL, OVER, 'L', TOP, (.060, .000, .024)), {**{g: [0, 45, 40, 15] for g in FING[1:]}, 'thumb': [10, 0, 0, 0]}, rack, touch=dict(index=1, middle=1, ring=1, pinky=.6), palm=.6))
 np.savez(SRC + 'ammo_grips.npz', **SAVE); print('ammo grips fitted in', round(time.time() - T0), 's')

@@ -207,14 +207,14 @@ for b, p in PAR.items():
     if p: ad.edit_bones[b].parent = ad.edit_bones[p]
 bpy.ops.object.mode_set(mode='OBJECT')
 HOLD = tf((.050, .37, -.168), (1, 0, 2.5))              # where the pistol is held at rest
-def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, hr=None, loose=None, stack=0, lsh=(0, 0, 0)):
-    """w: pistol. hl, pl: left hand matrix and finger pose. hr: right hand, when it is not on the pistol. loose: a round in the hand. lsh: moves the left shoulder. Returns each bone's movement from rest, in camera space."""
+def solve(w, hl, pl, pr=None, slide=0, mag=None, mag2=None, trig=0, hr=None, loose=None, stack=0, lsh=(0, 0, 0), out=0):
+    """w: pistol. hl, pl: left hand matrix and finger pose. hr: right hand, when it is not on the pistol. loose: a round in the hand. lsh: moves the left shoulder. out: swings the left elbow out. Returns each bone's movement from rest, in camera space."""
     X = {'root': np.eye(4), 'weapon': w}
     for s, G, pose in (('R', w @ GR if hr is None else hr, pr or PR), ('L', hl, pl)):
         Ki = np.linalg.inv(K4(s)); M = G @ Ki; X['hand.' + s] = M
         for n, c in fk(pose).items(): X[f'{n}.{s}'] = G @ c @ Ki
         sg = 1 if s == 'R' else -1; wr = G[:3, 3]; sh = np.array([.21 * sg, -.10, -.30]) + (np.asarray(lsh, float) if s == 'L' else 0); d = wr - sh; mx = (L1 + L2) * .985
-        H = HOLD @ GS; two = 0 if s == 'R' else max(0, 1 - np.linalg.norm(wr - H[:3, 3]) / .35) * max(0, 1 - math.degrees(math.acos(np.clip((np.trace(H[:3, :3].T @ G[:3, :3]) - 1) / 2, -1, 1))) / 100); two = two * two * (3 - 2 * two); sh = sh + np.array([-.09, 0, .04]) * two; d = wr - sh      # in the normal two-handed hold the left elbow swings out, so the forearm comes in from the side
+        H = HOLD @ GS; two = 0 if s == 'R' else max(0, 1 - np.linalg.norm(wr - H[:3, 3]) / .35) * max(0, 1 - math.degrees(math.acos(np.clip((np.trace(H[:3, :3].T @ G[:3, :3]) - 1) / 2, -1, 1))) / 100); two = max(two * two * (3 - 2 * two), out if s == 'L' else 0); sh = sh + np.array([-.09, 0, .04]) * two; d = wr - sh      # in the normal two-handed hold the left elbow swings out, so the forearm comes in from the side
         if np.linalg.norm(d) > mx: sh = wr - unit(d) * mx; d = wr - sh
         D = np.linalg.norm(d); a = (L1 * L1 - L2 * L2 + D * D) / (2 * D); hh = math.sqrt(max(0, L1 * L1 - a * a)); n = d / D; pole = np.array([.8 * sg, -.1, -1.]) * (1 - two) + np.array([-1.2, 0, -.25]) * two; pole = unit(pole - n * pole.dot(n)); el = sh + n * a + pole * hh
         def aim(b, p0, p1, up):   # rest: along +Y, back of the hand along +Z
