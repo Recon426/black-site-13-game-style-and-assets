@@ -80,12 +80,15 @@ material_override = SubResource("StandardMaterial3D_2")
 volume_db = -4.0
 
 [node name="StepAudio" type="AudioStreamPlayer" parent="."]
+bus = "World"
 volume_db = -12.0
 
 [node name="MiscAudio" type="AudioStreamPlayer" parent="."]
+bus = "World"
 volume_db = -8.0
 
 [node name="PistolAudio" type="AudioStreamPlayer" parent="."]
+bus = "World"
 stream = SubResource("AudioStreamPolyphonic_3")
 volume_db = -4.0
 

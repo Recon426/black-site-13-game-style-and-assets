@@ -102,7 +102,11 @@ func run() -> void:
 		P.add_ammo(7); P.spares.assign([0]); await tap("load_rounds"); await wait(3.0); await pull(); print("     stop took ", await until_free()); expect("stopped part way, nothing lost", str(P.spares[0] + P.loose) + " " + str(P.spares[0] in [2, 3]), "7 true")
 		P.chambered = false; P.magazine = 0; P._shown[0] = 0; await tap("reload"); await until_free(); expect("tactical change with an empty chamber, then a rack", str([P.chambered, P._slide_locked, P.spares]), "[true, false, [0]]")
 		P.magazine = 3; P.chambered = true; expect("indoors in the corridor", str(P.is_indoors()), "true"); await pull(); expect("indoor shot", str(P.SHOTS_INDOORS.has(P._shot_audio.stream)), "true"); await wait(0.4)
-		var home: Vector3 = P.global_position; P.global_position = Vector3(60, 0, 60); await physics_frame; expect("outdoors under the sky", str(P.is_indoors()), "false"); await pull(); expect("outdoor shot", str(P.SHOTS_OUTDOORS.has(P._shot_audio.stream)), "true"); P.global_position = home
+		P.magazine = 3; P._hearing.deafness = 0.0; P._hearing.daze = 0.0; P._hearing._apply(); var world := AudioServer.get_bus_index("World"); var filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(world, 0)
+		expect("hearing is normal", str([AudioServer.get_bus_volume_db(world), roundi(filter.cutoff_hz), P._hearing._ring.playing]), "[-4.0, 20000, false]")
+		var hp: int = P.health; await pull(); await process_frame; expect("indoor shot deafens", str([AudioServer.get_bus_volume_db(world) < -15.0, filter.cutoff_hz < 1500.0, P._hearing._ring.playing, P._hearing._picture.visible]), "[true, true, true, true]")
+		await wait(5.0); expect("then it wears off, health untouched", str([AudioServer.get_bus_volume_db(world), roundi(filter.cutoff_hz), P._hearing._ring.playing, P._hearing._picture.visible, P.health == hp]), "[-4.0, 20000, false, false, true]")
+		var home: Vector3 = P.global_position; P.global_position = Vector3(60, 0, 60); await physics_frame; expect("outdoors under the sky", str(P.is_indoors()), "false"); await pull(); expect("outdoor shot", str([P.SHOTS_OUTDOORS.has(P._shot_audio.stream), P._hearing.deafness]), "[true, 0.0]"); P.global_position = home
 		print("AMMO TEST ", "PASSED" if failed == 0 else "FAILED %d" % failed)
 	elif only == "door":
 		await go(0, -5); P._fire(); print("rounds ", rounds())

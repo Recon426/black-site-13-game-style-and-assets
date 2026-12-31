@@ -10,6 +10,7 @@ src = [*ROOT.glob('scenes/*.tscn'), *ROOT.glob('scripts/*.gd')]
 used = {f.relative_to(ROOT).as_posix() for f in src}
 for f in [ROOT / 'project.godot', *src]:
     used |= set(re.findall(r'res://(assets/[^"\n]+)', f.read_text(encoding='utf-8')))
+used |= {'default_bus_layout.tres', 'scripts/shot_smear.gdshader'}
 missing = [u for u in sorted(used) if not (ROOT / u).is_file()]
 assert not missing, f'referenced but not a file: {missing}'
 files = ', '.join(f'"res://{u}"' for u in sorted(used))

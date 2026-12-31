@@ -24,6 +24,7 @@ target_desired_distance = 0.8
 path_max_distance = 1.5
 
 [node name="Voice" type="AudioStreamPlayer3D" parent="."]
+bus = "World"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 unit_size = 5.0
 max_distance = 35.0

@@ -37,6 +37,8 @@ const SHOTS_OUTDOORS: Array[AudioStream] = [
 	preload("res://assets/audio/pistol/shot_outdoor_2.wav"),
 	preload("res://assets/audio/pistol/shot_outdoor_3.wav"),
 ]
+const INDOOR_SHOT_VOLUME := 0.0
+const OUTDOOR_SHOT_VOLUME := -4.0
 # Nothing overhead within this distance means the player is outdoors.
 const CEILING_REACH := 30.0
 const STEPS: Array[AudioStream] = [
@@ -96,6 +98,7 @@ var _shown: Array[int] = [MAG_SIZE - 1, MAG_SIZE]
 var _magazine_bones: Array[Dictionary] = []
 var _load_hint_shown := false
 var _spill_light := OmniLight3D.new()
+var _hearing := Hearing.new()
 var _crouched := false
 var _step_distance := 0.0
 var _anim: AnimationPlayer
@@ -147,6 +150,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_muzzle_light.visible = false
 	_muzzle_sprite.visible = false
+	add_child(_hearing)
 	_setup_arms()
 	_isolate_view_model()
 	_update_hud()
@@ -271,7 +275,11 @@ func _fire() -> void:
 		_slide_locked = true
 	_shown[0] = magazine
 	_shot_audio.pitch_scale = randf_range(0.96, 1.04)
-	var shots := SHOTS_INDOORS if is_indoors() else SHOTS_OUTDOORS
+	var indoors := is_indoors()
+	var shots := SHOTS_INDOORS if indoors else SHOTS_OUTDOORS
+	_shot_audio.volume_db = INDOOR_SHOT_VOLUME if indoors else OUTDOOR_SHOT_VOLUME
+	if indoors:
+		_hearing.blast()
 	_play(_shot_audio, shots[randi() % shots.size()])
 	_head.rotation.x = minf(1.45, _head.rotation.x + 0.018)
 	_play_clip(&"fire", 0.0)

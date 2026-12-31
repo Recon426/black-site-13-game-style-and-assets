@@ -17,5 +17,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 1.08, 0)
 shape = SubResource("BoxShape3D_1")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="."]
+bus = "World"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.1, 0)
 unit_size = 6.0

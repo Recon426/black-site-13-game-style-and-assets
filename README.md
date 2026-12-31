@@ -57,7 +57,7 @@ There is no ammunition on screen. Rounds live in magazines of seven, and one mor
 - Brass in a numbered hole on the back of the magazine means that round is there. The orange block under the last round is the follower.
 - After the last shot the slide stays back, and the trigger does nothing. In a reload the left hand takes the empty magazine out and puts it away on the belt, then brings up the fresh one. No magazine is ever lost.
 - If the fresh magazine is empty too, the slide closes on an empty chamber. The trigger then clicks once, and is dead until the slide moves again.
-- Shots sound different under a roof and in the open. The game looks for a ceiling above the player.
+- Shots sound different under a roof and in the open. The game looks for a ceiling above the player. Under a roof a shot is far louder, muffles everything else, leaves a faint ringing and smears the picture for a moment. That is `scripts/hearing.gd`; it never changes aim, health or speed.
 - Ammunition found in the level is loose, and has to be pressed into magazines. The pistol is put away and its light points down while that happens.
 
 The rules are in `scripts/player.gd`; the browser copy has its own in `web_version/game.js`.

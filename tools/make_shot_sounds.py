@@ -1,4 +1,4 @@
-"""Make the pistol's indoor and outdoor shots from CC0 recordings of a 9 mm pistol.
+"""Make the pistol's indoor and outdoor shots from CC0 recordings of a 9 mm pistol, and the ringing ears.
 
     python3 tools/make_shot_sounds.py <folder with X_31P.wav and X_39P.wav> [<indoor clip> <outdoor clip>]
 
@@ -21,6 +21,8 @@ BANDS = [(35, 90), (90, 180), (180, 350), (350, 700), (700, 1400), (1400, 2800),
 # Start of a shot in the reference clip, and how long it rings before the next one.
 CLIPS = {"indoor": (.045, .74), "outdoor": (.230, 1.35)}
 LENGTH = {"indoor": 1.6, "outdoor": 1.3}
+# How hard the shot is squashed. More is louder: indoors the walls throw all of it back.
+DRIVE = {"indoor": 3, "outdoor": 1.5}
 # How loud the direct shot stands above its echo, in dB.
 DIRECT = {"indoor": 2, "outdoor": 1}
 
@@ -72,7 +74,10 @@ def make(shot, curve, name, seed):
     direct *= 10 ** (DIRECT[name] / 20) * (echo[head] ** 2).mean() ** .5 / (direct[head] ** 2).mean() ** .5
     x = direct + echo
     x /= np.sort(abs(x))[-24]
-    x = np.tanh(1.5 * x)                      # the squash a microphone gives a gunshot
+    if name == "indoor":                      # the push of air felt in a closed corridor
+        push = np.sin(2 * np.pi * (48 * times + 45 * (1 - np.exp(-times * 28)) / 28)) * np.exp(-times * 13)
+        x += .45 * push * np.minimum(1, times / .002)
+    x = np.tanh(DRIVE[name] * x)                      # the squash a microphone gives a gunshot
     x[-int(.25 * RATE):] *= np.linspace(1, 0, int(.25 * RATE)) ** 2
     return x / abs(x).max() * .97
 
@@ -92,6 +97,9 @@ if __name__ == "__main__":
                 shots.append(x[max(0, k - 48):k + int(.4 * RATE)])
                 last = i
     print(len(shots), "shots found")
+    t = np.arange(4 * RATE) / RATE            # every tone fits the loop a whole number of times
+    ring = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((5200, 1), (5200.5, .8), (6875, .35), (3920.25, .2)))
+    wavfile.write(OUT.parent / "player/ear_ringing.wav", RATE, (ring / abs(ring).max() * .06 * 32767).astype(np.int16))
     for name in CLIPS:
         for i in range(3):
             x = make(shots[i % len(shots)], curves[name], name, i + 1)

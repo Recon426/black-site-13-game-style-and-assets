@@ -45,18 +45,18 @@ s.node('ArmFill','OmniLight3D','Head/Camera',transform=T((0,.2,0)),light_color=C
 s.node('Muzzle','Node3D','Head/Camera/Weapon',transform=T((.11,-.068,-.518)))
 s.node('Light','OmniLight3D','Head/Camera/Weapon/Muzzle',visible='false',light_color=C(1,.75,.4),light_energy=1.0,omni_range=7.0)
 _mz=s.e(A+'vfx/particles/muzzle_01.png');s.node('Sprite','Sprite3D','Head/Camera/Weapon/Muzzle',visible='false',pixel_size=.0004,texture=_mz,material_override=s.r('StandardMaterial3D',transparency=1,blend_mode=1,shading_mode=0,albedo_color=C(1,.8,.5),albedo_texture=_mz))
-s.node('ShotAudio','AudioStreamPlayer',volume_db=-4.0);s.node('StepAudio','AudioStreamPlayer',volume_db=-12.0);s.node('MiscAudio','AudioStreamPlayer',volume_db=-8.0);s.node('PistolAudio','AudioStreamPlayer',stream=s.r('AudioStreamPolyphonic',polyphony=8),volume_db=-4.0)
+s.node('ShotAudio','AudioStreamPlayer',volume_db=-4.0);s.node('StepAudio','AudioStreamPlayer',bus='"World"',volume_db=-12.0);s.node('MiscAudio','AudioStreamPlayer',bus='"World"',volume_db=-8.0);s.node('PistolAudio','AudioStreamPlayer',bus='"World"',stream=s.r('AudioStreamPolyphonic',polyphony=8),volume_db=-4.0)
 s.node('HUD','CanvasLayer',script=s.e('scripts/hud.gd'));s.write('scenes/player.tscn')
 # ---------------- ghoul
 s=Scene();s.node('Ghoul','CharacterBody3D',script=s.e('scripts/ghoul.gd'),collision_layer=4,collision_mask=7)
 s.node('Model',None,inst=s.e(A+'enemies/thin_zombie/thin_zombie.glb'))
 s.node('Collision','CollisionShape3D',transform=T((0,.9,0)),shape=s.r('CapsuleShape3D',radius=.32,height=1.8))
 s.node('Agent','NavigationAgent3D',path_desired_distance=.4,target_desired_distance=.8,path_max_distance=1.5)
-s.node('Voice','AudioStreamPlayer3D',transform=T((0,1.6,0)),unit_size=5.0,max_distance=35.0);s.write('scenes/ghoul.tscn')
+s.node('Voice','AudioStreamPlayer3D',bus='"World"',transform=T((0,1.6,0)),unit_size=5.0,max_distance=35.0);s.write('scenes/ghoul.tscn')
 # ---------------- door
 s=Scene();s.node('Door','AnimatableBody3D',script=s.e('scripts/door.gd'),sync_to_physics='false')
 s.node('Model',None,inst=s.e(A+'environment/corridor_kit/door.glb'));s.node('Collision','CollisionShape3D',transform=T((.49,1.08,0)),shape=s.r('BoxShape3D',size=V(.98,2.16,.12)))
-s.node('Audio','AudioStreamPlayer3D',transform=T((.5,1.1,0)),unit_size=6.0);s.write('scenes/door.tscn')
+s.node('Audio','AudioStreamPlayer3D',bus='"World"',transform=T((.5,1.1,0)),unit_size=6.0);s.write('scenes/door.tscn')
 # ---------------- pickups
 for n,m,k,a,b in(('ammo_pickup','pickups/ammo_box/ammo_box.gltf',0,14,(.16,.22,.32)),('medical_pickup','pickups/medical_box/medical_box.gltf',1,50,(.54,.14,.38))):
     s=Scene();s.node(n.title().replace('_',''),'StaticBody3D',script=s.e('scripts/pickup.gd'),kind=k,amount=a);s.node('Model',None,inst=s.e(A+m));s.node('Collision','CollisionShape3D',transform=T((0,b[1]/2,0)),shape=s.r('BoxShape3D',size=V(*b)));s.write(f'scenes/{n}.tscn')
@@ -139,7 +139,7 @@ s.node('AmmoPickup',None,inst=s.e('scenes/ammo_pickup.tscn'),transform=T((-5.3,.
 s.node('MedicalPickup',None,inst=s.e('scenes/medical_pickup.tscn'),transform=T((-1.65,.86,-15),ry(90)))
 s.node('Ghoul',None,inst=s.e('scenes/ghoul.tscn'),transform=T((.6,.02,-18.3)));s.node('Ghoul',None,inst=s.e('scenes/ghoul.tscn'),transform=T((2.2,.02,-28.5),ry(-60)))
 s.node('Player',None,inst=s.e('scenes/player.tscn'),transform=T((0,.02,-1.2)))
-s.node('Ambience','AudioStreamPlayer',stream=s.e(A+'audio/ambience/abandoned_passages_loop.ogg'),volume_db=-14.0)
+s.node('Ambience','AudioStreamPlayer',bus='"World"',stream=s.e(A+'audio/ambience/abandoned_passages_loop.ogg'),volume_db=-14.0)
 s.write('scenes/test_corridor.tscn')
 # ---- reachability on a 5 cm grid, body radius 0.36, door treated as open
 r=.36;g=.05;X=np.arange(-7,7,g);Z=np.arange(-33,1,g);blk=np.ones((len(X),len(Z)),bool)
