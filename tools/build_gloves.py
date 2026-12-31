@@ -155,4 +155,4 @@ if __name__ == '__main__':
     V, F, u, w = np.concatenate([V, B0]), np.concatenate([F, bf + n]), np.concatenate([u, bu]), np.concatenate([w, bwgt]); mat = np.concatenate([ispad, np.ones(len(bf), bool)]).astype(np.int8)
     np.savez_compressed(OUT + 'glove.npz', V=(V / 1000).astype(f32), T=F.astype(np.int32), uv=u.astype(f32), W=w.astype(f32), mat=mat, names=np.array(NAMES), edge=np.concatenate([edge * 0]).astype(f32)[:0]); A_.save(OUT + 'glove')
     # the skin that still shows: fingers and wrist, plus a little under the glove
-    D_ = np.load(SRC + 'real_hand.npz'); np.savez_compressed(OUT + 'glove_skin.npz', keep=(EDGE0 < 6.5)); say('saved', len(F), 'triangles')
+    D_ = np.load(SRC + 'real_hand.npz'); np.savez_compressed(OUT + 'glove_skin.npz', keep=(EDGE0 < 6.5), edge=EDGE0.astype(np.float32)); say('saved', len(F), 'triangles')

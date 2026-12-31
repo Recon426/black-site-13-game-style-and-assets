@@ -6,7 +6,8 @@ but it does not follow preload() in scripts by itself, which is why the list is 
 """
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-src = [*ROOT.glob('scenes/*.tscn'), *ROOT.glob('scripts/*.gd')]
+NOT_YET = {'operative.tscn', 'operative.gd'}              # ready to use, but nothing in the level shows it: take it off this list once something does
+src = [f for f in (*ROOT.glob('scenes/*.tscn'), *ROOT.glob('scripts/*.gd')) if f.name not in NOT_YET]
 used = {f.relative_to(ROOT).as_posix() for f in src}
 for f in [ROOT / 'project.godot', *src]:
     used |= set(re.findall(r'res://(assets/[^"\n]+)', f.read_text(encoding='utf-8')))

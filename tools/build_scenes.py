@@ -53,6 +53,8 @@ s.node('Model',None,inst=s.e(A+'enemies/thin_zombie/thin_zombie.glb'))
 s.node('Collision','CollisionShape3D',transform=T((0,.9,0)),shape=s.r('CapsuleShape3D',radius=.32,height=1.8))
 s.node('Agent','NavigationAgent3D',path_desired_distance=.4,target_desired_distance=.8,path_max_distance=1.5)
 s.node('Voice','AudioStreamPlayer3D',bus='"World"',transform=T((0,1.6,0)),unit_size=5.0,max_distance=35.0);s.write('scenes/ghoul.tscn')
+# ---------------- the operative, seen from outside
+s=Scene();s.node('Operative','Node3D',script=s.e('scripts/operative.gd'));s.node('Model',None,inst=s.e(A+'player/operative/operative.glb'));s.write('scenes/operative.tscn')
 # ---------------- door
 s=Scene();s.node('Door','AnimatableBody3D',script=s.e('scripts/door.gd'),sync_to_physics='false')
 s.node('Model',None,inst=s.e(A+'environment/corridor_kit/door.glb'));s.node('Collision','CollisionShape3D',transform=T((.49,1.08,0)),shape=s.r('BoxShape3D',size=V(.98,2.16,.12)))

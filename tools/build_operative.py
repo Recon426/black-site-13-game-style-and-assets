@@ -108,9 +108,10 @@ def gear(name, obj, mat, weigh, mirror=False):
 M_ = {k: texmat('Op_' + k.capitalize(), SRC + k) for k in ('trousers', 'cloth', 'vest', 'hard')}
 torso = dict([('DEF-upper_arm', 'DEF-spine.003'), ('DEF-forearm', 'DEF-spine.003'), ('DEF-shoulder', 'DEF-spine.003'), ('DEF-neck', 'DEF-spine.003'), ('DEF-head', 'DEF-spine.003'), ('DEF-thigh', 'DEF-hips')])
 nohand = {'DEF-hand': 'DEF-forearm', 'DEF-thumb.01': 'DEF-forearm', 'DEF-thumb.02': 'DEF-forearm', 'DEF-thumb.03': 'DEF-forearm'}
-def knee(p, s='L'): k = np.clip(.5 + (p[:, 2] - 532) / 210, .18, .82); f = sst(5, -45, p[:, 1]); k = (k * (1 - f) + .10 * f)[:, None]; return one(len(p), 'DEF-thigh.' + s) * k + one(len(p), 'DEF-shin.' + s) * (1 - k)          # the front of a knee pad rides on the shin
-def trw(p, T):                                            # under the knee pads the cloth moves with them
-    W = smoothw(skin(p, move={'DEF-spine.002': 'DEF-spine.001', 'DEF-foot': 'DEF-shin', 'DEF-toe': 'DEF-shin'}), T, 6); k = (sst(400, 445, p[:, 2]) * sst(665, 615, p[:, 2]))[:, None]; L = (p[:, 0] > 0)[:, None]; return W * (1 - k) + k * (knee(p) * L + knee(p, 'R') * ~L)
+def knee(p, s='L'): k = np.clip(.5 + (p[:, 2] - 532) / 210, .18, .82); f = sst(5, -45, p[:, 1]); k = (k * (1 - f) + (.12 + .33 * sst(520, 620, p[:, 2])) * f)[:, None]; return one(len(p), 'DEF-thigh.' + s) * k + one(len(p), 'DEF-shin.' + s) * (1 - k)          # the front of a knee pad rides on the shin
+def trw(p, T):                                            # cloth bends at the joint itself: above it follows the thigh, below it the shin under the pad
+    W = smoothw(skin(p, move={'DEF-spine.002': 'DEF-spine.001', 'DEF-foot': 'DEF-shin', 'DEF-toe': 'DEF-shin'}), T, 6); k = (sst(400, 445, p[:, 2]) * sst(665, 615, p[:, 2]))[:, None]; L = (p[:, 0] > 0)[:, None]; t = np.clip((p[:, 2] - 478) / 112, 0, 1); t = (t * t * (3 - 2 * t))[:, None]
+    B_ = (one(len(p), 'DEF-thigh.L') * L + one(len(p), 'DEF-thigh.R') * ~L) * t + (one(len(p), 'DEF-shin.L') * L + one(len(p), 'DEF-shin.R') * ~L) * (1 - t); return W * (1 - k) + k * B_
 gear('trousers', 'Trousers', M_['trousers'], trw); gear('jacket', 'Jacket', M_['cloth'], lambda p, T: smoothw(skin(p, move={'DEF-forearm': 'DEF-upper_arm', 'DEF-thigh': 'DEF-hips'}), T, 5))
 def headw(p, T): W = skin(p, move={'DEF-shoulder': 'DEF-spine.003', 'DEF-upper_arm': 'DEF-spine.003'}); k = sst(1590, 1622, p[:, 2])[:, None]; return smoothw(W * (1 - k) + one(len(p), 'DEF-head') * k, T, 3)
 gear('hood', 'Hood', M_['cloth'], headw); head = lambda p, T: one(len(p), 'DEF-head')
@@ -126,7 +127,8 @@ def bootw(p, T): z, y = p[:, 2], p[:, 1]; s = sst(84, 170, z - .25 * (y + 15))[:
 gear('boot', 'Boot', M_['hard'], bootw, True)
 
 # ---- arms: gloves, hands and sleeves are the first-person ones, laid along the T-pose arm
-GL_ = np.load(HND + 'glove.npz'); KEEP = np.load(HND + 'glove_skin.npz')['keep']; GM = [texmat('Op_Gloves', HND + 'glove'), texmat('Op_Pads', HND + 'glove')]; SK = texmat('Op_Skin', HND + 'hand_skin')
+GL_ = np.load(HND + 'glove.npz'); GS_ = np.load(HND + 'glove_skin.npz'); KEEP = GS_['keep']; GM = [texmat('Op_Gloves', HND + 'glove'), texmat('Op_Pads', HND + 'glove')]; SK = texmat('Op_Skin', HND + 'hand_skin')
+from soft_kit import normals; TUCK = HD['P'].astype(float) - normals(HD['P'].astype(float), HD['T']) * (np.clip((GS_['edge'] + .4) / 2.4, 0, 1) * .0019)[:, None]
 def hands(V, W, s): return sum(W[:, j:j + 1] * (V @ HAND[s][n][0].T + HAND[s][n][1]) for j, n in enumerate(HNAMES))
 def hw(W, s):
     O = np.zeros((len(W), len(BONES)))
@@ -138,7 +140,7 @@ def armw(P, e, s): k = sst(215, 315, -P[:, 1])[:, None]; return one(len(P), f'DE
 JK = np.load(SRC + 'jacket.npz'); JV = JK['V'].astype(float); JW = smoothw(skin(JV * 1000, move={'DEF-forearm': 'DEF-upper_arm', 'DEF-thigh': 'DEF-hips'}), JK['T'], 5); JT = cKDTree(JV)
 for s, sg in (('L', 1), ('R', -1)):
     W = GL_['W'].astype(float); W /= W.sum(1, keepdims=True); put('Glove_' + s, hands(GL_['V'].astype(float), W, s), GL_['T'] if s == 'L' else GL_['T'][:, ::-1], GL_['uv'] if s == 'L' else GL_['uv'][:, ::-1], GM, hw(W, s), slot=GL_['mat'], tris=3400)
-    HT = HD['T']; t = HT[KEEP[HT].all(1)]; used = np.unique(t); m = np.zeros(len(HD['P']), int); m[used] = np.arange(len(used)); W = HD['W'][used].astype(float); W /= W.sum(1, keepdims=True); uv = HD['uv'][KEEP[HT].all(1)]; put('Hand_' + s, hands(HD['P'][used].astype(float), W, s), m[t] if s == 'L' else m[t][:, ::-1], uv if s == 'L' else uv[:, ::-1], SK, hw(W, s), tris=1500)
+    HT = HD['T']; t = HT[KEEP[HT].all(1)]; used = np.unique(t); m = np.zeros(len(HD['P']), int); m[used] = np.arange(len(used)); W = HD['W'][used].astype(float); W /= W.sum(1, keepdims=True); uv = HD['uv'][KEEP[HT].all(1)]; put('Hand_' + s, hands(TUCK[used], W, s), m[t] if s == 'L' else m[t][:, ::-1], uv if s == 'L' else uv[:, ::-1], SK, hw(W, s), tris=1500)
     q = np.load(HND + f'sleeve_{s}.npz'); V = q['V'].astype(float) * 1000; T, (V,), (uvs,) = clip(q['T'], V[:, 1] + 265 + (LU * 1000 - 66) / .97, V, corner=[q['uv']])          # cut square at the top
     flat = lambda P: P * [sg, 1, 1]
     for f, lo, hi in ((G.elbowpad, -345, -190), (G.armpatch, -462, -362), (G.watch, -72, -44) if s == 'L' else (G.armpatch, 0, 1)):                         # press the cloth under what is worn on it

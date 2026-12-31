@@ -12,7 +12,7 @@ Copy these into the credits screen:
 - "Hospital Screen" by Ouren, CC BY 3.0, https://opengameart.org/content/hospital-screen (rescaled, converted) - `props/medical_lab/hospital_screen`
 - "letto" by TiZiana (http://www.unbruco.it/offcircle/index_en.html), edits by qubodup, CC BY 3.0, https://opengameart.org/content/small-hospital-bed (rescaled, converted) - `props/medical_lab/hospital_bed`
 - "Retro Computer Terminal" by Mophs, CC BY 4.0, https://opengameart.org/content/retro-computer-terminal (converted) - `props/facility/crt_terminal`
-- Hand from "LibHand" by Marin Saric, CC BY 3.0, https://github.com/agijsberts/libhand (reposed, simplified, new nails and skin detail) - `player/arms/fps_hands`
+- Hand from "LibHand" by Marin Saric, CC BY 3.0, https://github.com/agijsberts/libhand (reposed, simplified, new nails and skin detail) - `player/arms/fps_hands`, `player/arms/player_arms`, `player/operative`
 
 Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creativecommons.org/licenses/by/4.0/
 
@@ -48,7 +48,8 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | `environment/industrial/pressure_tank_*` | rubberduck, https://opengameart.org/content/industrial-extension-pack-4-more-tanks |
 | `environment/doors, player/flashlight` | Poly Haven (torch recoloured black) |
 | `player/pistol/duty_pistol` | Made for this project from the owner's reference picture: no credit needed |
-| `player/arms/fps_hands` | LibHand hands (credit above) with this project's own `duty_pistol` and its light, and Poly Haven `denim_fabric` sleeves (recoloured) |
+| `player/arms/fps_hands`, `player/arms/player_arms` | LibHand hands (credit above) with this project's own gloves, sleeves, `duty_pistol` and light |
+| `player/operative` | This project's own clothes, gear and gloves, fitted over the MakeHuman base body (CC0, http://www.makehumancommunity.org; the body itself is not in the model). Bare fingers and wrists from LibHand (credit above). Skeleton and clips from Quaternius Universal Animation Library 1 (CC0) |
 | `player/arms/fps_arms*` | para, https://opengameart.org/content/fps-arms-rigged-only . `fps_arms_gloved` and `fps_arms_bare` are edited from it and also contain the loafbrr_1 pistol and the Poly Haven torch; the sleeve cloth is Poly Haven `denim_fabric` (recoloured) |
 | `player/pistol/animatable_pistol` | loafbrr_1, https://opengameart.org/content/pistol-5 (darkened) |
 | `pickups/keycard` | codeinfernogames, https://opengameart.org/content/3d-keycard |
@@ -73,7 +74,8 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 - `decals/splatter_white` is white on transparent: tint it with the Decal node's modulate colour.
 - `animatable_pistol` has separate slide, hammer, trigger and magazine parts. The animated copy is inside `fps_arms_gloved`. Its spare magazine sits beside it as its own object.
 - `duty_pistol` has separate `Slide`, `Barrel`, `Trigger`, `Controls`, `Light` and `Magazine` parts, plus `Muzzle`, `Beam` and `Eject` marker points. The magazine holds `Round1` (top) to `Round7` and a `Follower`; hide rounds from the bottom up and lower the follower by 9.8 mm for each one left. The magazine and a single cartridge also come as their own files. The game uses it through `fps_hands`; run `tools/build_hands.py` after changing it.
-- `fps_hands` is the one the game uses: bare realistic hands, with the light mounted on the pistol.
+- `fps_hands` is the one the game uses: fingerless gloves and sleeves, with the light mounted on the pistol. `player_arms` is the same pair of arms without the pistol, with the clips `pose_relaxed`, `pose_partly_closed`, `pose_grasp`, `pose_reach`, `pose_push`, `pose_fist` and `pose_point`.
+- `operative` is the whole player character: about 81,000 triangles with the holstered pistol, 1.83 m tall in boots, every piece of gear its own mesh so it can be hidden or swapped. It has two pistols, `Pistol_Holstered` and `Pistol_Hand`: show one at a time (`scenes/operative.tscn` does this). Its skeleton uses the Universal Animation Library's bone names, so other clips from `animations/` fit it.
 - `fps_arms_gloved` / `fps_arms_bare` (earlier versions, not used) hold the pistol and torch and have `idle`, `walk`, `sprint`, `draw`, `fire`, `reload_tactical`, `reload_speed` and `reload_slide_stop` clips. `fps_arms` is the unedited original.
 - `facility_kit` walls carry a small "A" logo in `T_Decals.png`: edit that one image to put your own logo everywhere.
 - `rollershutter_door` contains two shutters, one with graffiti: hide that one.

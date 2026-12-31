@@ -233,7 +233,7 @@ def clip(name, n, fn):
             prev[b] = q.copy(); pb.location = l - Vector(h - hp); pb.rotation_quaternion = q; pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
     print('CLIP', name, n)
 
-exec(open(ROOT + 'tools/hand_clips.py').read())
+ARMS = bool(os.environ.get('ARMS')); exec(open(ROOT + ('tools/hand_poses.py' if ARMS else 'tools/hand_clips.py')).read())
 
 # ---- meshes
 def bind(o):
@@ -255,12 +255,13 @@ def put(name, V, T, uv, mats, groups, slot=None):
         g = o.vertex_groups.new(name=n)
         for k in np.where(w > .004)[0]: g.add([int(k)], float(w[k]), 'REPLACE')
     me.shade_smooth(); bind(o); return o
-GL_ = np.load(SRC + 'glove.npz'); KEEP = np.load(SRC + 'glove_skin.npz')['keep']      # tools/build_gloves.py, tools/build_sleeves.py
+GL_ = np.load(SRC + 'glove.npz'); GS_ = np.load(SRC + 'glove_skin.npz'); KEEP = GS_['keep']; TUCK = HP - nrm * (np.clip((GS_['edge'] + .4) / 2.4, 0, 1) * .0019)[:, None]          # skin sinks a little where the glove covers it, so it never pokes through the hem
+GL_ = GL_      # tools/build_gloves.py, tools/build_sleeves.py
 for s in 'RL':
     wg = lambda W: {f'{n}.{s}': W[:, i] for i, n in enumerate(NAMES)}; fl = (lambda a: a[:, ::-1]) if s == 'R' else (lambda a: a)
     put('Glove_' + s, ap(K4(s), GL_['V'].astype(float)), fl(GL_['T']), fl(GL_['uv']), [GLOVE, PADS], wg(GL_['W']), GL_['mat'])
     # bare fingers and wrist: only the skin the glove leaves open
-    t = HT[KEEP[HT].all(1)]; used = np.unique(t); m = np.zeros(len(HP), int); m[used] = np.arange(len(used)); o = put('Hand_' + s, ap(K4(s), HP[used]), fl(m[t]), fl(HUV[KEEP[HT].all(1)]), [SKIN], wg(HW[used]))
+    t = HT[KEEP[HT].all(1)]; used = np.unique(t); m = np.zeros(len(HP), int); m[used] = np.arange(len(used)); o = put('Hand_' + s, ap(K4(s), TUCK[used]), fl(m[t]), fl(HUV[KEEP[HT].all(1)]), [SKIN], wg(HW[used]))
     bpy.context.view_layer.objects.active = o; o.modifiers.move(0, 0); dm = o.modifiers.new('d', 'DECIMATE'); dm.ratio = 2400 / len(t); o.modifiers.move(1, 0); bpy.ops.object.modifier_apply(modifier='d'); clean(o); o.data.shade_smooth()
     # jacket sleeve, simulated as a left arm; the right one is mirrored
     q = np.load(SRC + f'sleeve_{s}.npz'); V = q['V'].astype(float) * ([-1, 1, 1] if s == 'R' else [1, 1, 1]); e = np.clip((-V[:, 1] - (L2 - .05)) / .10, 0, 1); e = e * e * (3 - 2 * e)
@@ -271,6 +272,7 @@ for o in parts: o.select_set(True)
 bpy.context.view_layer.objects.active = next(o for o in parts if o.name.startswith('Frame')); bpy.ops.object.join(); G = bpy.context.object; G.name = G.data.name = 'Pistol'; G.modifiers.clear(); bind(G); print('PISTOL', len(G.data.polygons), 'triangles')
 for o in list(bpy.data.objects):
     if o is not A and o.parent is not A: bpy.data.objects.remove(o)
-A.animation_data.action = bpy.data.actions['idle']; bpy.context.scene.frame_set(0)
+if ARMS: bpy.data.objects.remove(G)
+A.animation_data.action = bpy.data.actions['pose_relaxed' if ARMS else 'idle']; bpy.context.scene.frame_set(0)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS', export_image_format='JPEG', export_jpeg_quality=92, export_optimize_animation_size=True, export_tangents=False)
 import build_pbr; build_pbr.connect_occlusion(OUT); print('SAVED', OUT, os.path.getsize(OUT) // 1000, 'KB')
